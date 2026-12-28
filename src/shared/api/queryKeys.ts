@@ -1,0 +1,17 @@
+export const queryKeys = {
+  products: "products",
+  movements: "movements",
+  receipts: "receipts",
+  shops: "shops",
+  cashiers: "cashiers",
+  shipments: "shipments",
+  wholesalers: "wholesalers",
+  payments: "payments",
+  links: "links",
+  orders: "orders",
+  dashboard: "dashboard",
+  returns: "returns",
+  posProducts: "posProducts",
+  sales: "sales",
+  publicLink: "publicLink",
+};
