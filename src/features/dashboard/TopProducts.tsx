@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import Link from "next/link";
 import type { Dashboard } from "../../shared/api/types";
 import { showMoney, showQty } from "../../shared/lib/format";
 
@@ -7,13 +7,13 @@ export default function TopProducts({ products }: { products: Dashboard["topProd
     <section className="panel">
       <div className="panel-top">
         <h2>Топ товаров</h2>
-        <Link to="/products" className="link">Все товары</Link>
+        <Link href="/products" className="link">Все товары</Link>
       </div>
 
       {products.length === 0 && <p className="text-gray">Продаж не было</p>}
 
       {products.map((item) => (
-        <Link key={item.product.id} to={"/products/" + item.product.id} className="top-product">
+        <Link key={item.product.id} href={"/products/" + item.product.id} className="top-product">
           <span>{item.product.name}</span>
           <span>{showMoney(item.sum)}</span>
           <span className="text-sm text-gray">{showQty(item.quantity)}</span>

@@ -1,0 +1,1 @@
+export { postReceipt } from "./actions";

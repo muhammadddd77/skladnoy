@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "react-router";
+import Link from "next/link";
+import { getData } from "../../shared/api/getData";
 import { queryKeys } from "../../shared/api/queryKeys";
 import { getErrorText } from "../../shared/lib/errors";
 import { showMoney } from "../../shared/lib/format";
@@ -10,18 +11,14 @@ import { approveReturn, getReturns, rejectReturn } from "../returns";
 
 export default function NewReturns() {
   const queryClient = useQueryClient();
-  const { data, error, isPending, refetch } = useQuery({ queryKey: [queryKeys.returns, "PENDING"], queryFn: () => getReturns("PENDING") });
+  const { data, error, isPending, refetch } = useQuery({ queryKey: [queryKeys.returns, "PENDING"], queryFn: () => getData(getReturns("PENDING")) });
 
   function updateData() {
-    queryClient.invalidateQueries({ queryKey: [queryKeys.returns] });
-    queryClient.invalidateQueries({ queryKey: [queryKeys.dashboard] });
-    queryClient.invalidateQueries({ queryKey: [queryKeys.products] });
-    queryClient.invalidateQueries({ queryKey: [queryKeys.movements] });
-    queryClient.invalidateQueries({ queryKey: [queryKeys.shops] });
+    queryClient.invalidateQueries();
   }
 
-  const approve = useMutation({ mutationFn: approveReturn, onSettled: updateData });
-  const reject = useMutation({ mutationFn: rejectReturn, onSettled: updateData });
+  const approve = useMutation({ mutationFn: (id: string) => getData(approveReturn(id)), onSettled: updateData });
+  const reject = useMutation({ mutationFn: (id: string) => getData(rejectReturn(id)), onSettled: updateData });
   const isSending = approve.isPending || reject.isPending;
   const sendError = approve.error || reject.error;
 
@@ -29,7 +26,7 @@ export default function NewReturns() {
     <section className="panel">
       <div className="panel-top">
         <h2>Возвраты ждут решения</h2>
-        <Link to="/returns" className="link">Все возвраты</Link>
+        <Link href="/returns" className="link">Все возвраты</Link>
       </div>
 
       {isPending && <Loading />}

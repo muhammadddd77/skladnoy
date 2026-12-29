@@ -1,88 +1,67 @@
 import { useState } from "react";
-import { Area, Bar, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useQuery } from "@tanstack/react-query";
+import { getData } from "../../shared/api/getData";
+import { queryKeys } from "../../shared/api/queryKeys";
 import type { Dashboard } from "../../shared/api/types";
-import { showMoney } from "../../shared/lib/format";
+import ErrorBox from "../../shared/ui/ErrorBox";
+import Loading from "../../shared/ui/Loading";
+import { getYear } from "./actions";
+import Columns from "./Columns";
+import DayInfo from "./DayInfo";
+import Money from "./Money";
+import Trail from "./Trail";
+
+export type IncomeDay = { date: string; shops: number; wholesale: number; total: number };
+
+type Props = {
+  days: Dashboard["incomeByDay"];
+  month: string;
+};
 
 const periods = [
-  { days: 7, text: "7 дней" },
-  { days: 14, text: "14 дней" },
-  { days: 31, text: "Месяц" },
+  { days: 7, text: "7 дней", view: "boxes" },
+  { days: 14, text: "14 дней", view: "lamps" },
+  { days: 31, text: "Месяц", view: "road" },
+  { days: 12, text: "Год", view: "year" },
 ];
 
-const axisText = { fill: "var(--color-gray)", fontSize: 12 };
+export default function IncomeChart({ days, month }: Props) {
+  const [period, setPeriod] = useState(periods[2]);
+  const [chosenDate, setChosenDate] = useState("");
 
-function showDay(date: string) {
-  return new Date(date).toLocaleDateString("ru-RU", { day: "numeric", month: "long", timeZone: "UTC" });
-}
+  const view = period.view;
+  const isYear = view === "year";
+  const year = month.slice(0, 4);
+  const { data: months = [], error, isLoading, refetch } = useQuery({ queryKey: [queryKeys.dashboard, "year", year], queryFn: () => getData(getYear(year)), enabled: isYear });
 
-function showDayNumber(date: string) {
-  return String(Number(date.slice(8)));
-}
-
-function showDollars(money: number) {
-  return money.toLocaleString("ru-RU") + " $";
-}
-
-export default function IncomeChart({ days }: { days: Dashboard["incomeByDay"] }) {
-  const [period, setPeriod] = useState(31);
-  const [mouseDate, setMouseDate] = useState("");
-
-  const data = days.slice(-period).map((item) => ({ ...item, total: item.shops + item.wholesale }));
-
-  let sum = 0;
-  data.forEach((item) => (sum += item.total));
-
-  const lastDay = data[data.length - 1];
-  const day = data.find((item) => item.date === mouseDate) || lastDay;
-  const dayBefore = data[data.indexOf(day) - 1];
+  const items = isYear ? months : days.slice(-period.days);
+  const data = items.map((item) => ({ ...item, total: item.shops + item.wholesale }));
+  const sum = data.reduce((all, item) => all + item.total, 0);
+  const day = data.find((item) => item.date === chosenDate) || data[data.length - 1];
 
   return (
-    <section className="panel">
+    <section className="panel film">
+      <div key={view} className={"film-back " + view + "-back"} />
+
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h2 className="text-gray">Доходы по дням</h2>
-          <p className="text-5xl font-extralight tabular-nums">{showMoney(sum)}</p>
+          <h2>{isYear ? "Доходы за " + year + " год" : "Доходы по дням"}</h2>
+          <p className="chart-money"><Money money={sum} /></p>
         </div>
-        <div className="flex rounded-xl bg-field p-1">
+        <div className="tabs">
           {periods.map((item) => (
-            <button key={item.days} onClick={() => setPeriod(item.days)} aria-pressed={period === item.days} className="tab">{item.text}</button>
+            <button key={item.view} onClick={() => setPeriod(item)} aria-pressed={item === period} className="tab">{item.text}</button>
           ))}
         </div>
       </div>
 
-      {sum === 0 && <p className="mt-6 text-gray">За этот период доходов не было</p>}
+      {isLoading && <div className="mt-6"><Loading /></div>}
+      {isYear && error && <div className="mt-6"><ErrorBox error={error} onRetry={refetch} /></div>}
+      {data.length > 0 && sum === 0 && <p className="mt-6">За этот период доходов не было</p>}
 
-      {sum > 0 && (
-        <>
-          <div className="mt-4 flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
-            <p>{showDay(day.date)}: <b className="font-medium">{showMoney(day.total)}</b></p>
-            {dayBefore && day.total >= dayBefore.total && <p className="text-plus">▲ +{showMoney(day.total - dayBefore.total)} к прошлому дню</p>}
-            {dayBefore && day.total < dayBefore.total && <p className="text-error">▼ −{showMoney(dayBefore.total - day.total)} к прошлому дню</p>}
-            <p><span className="dot bg-shops" />Магазины {showMoney(day.shops)}</p>
-            <p><span className="dot bg-wholesale" />Оптовики {showMoney(day.wholesale)}</p>
-          </div>
-
-          <div className="mt-4 h-90">
-            <ResponsiveContainer>
-              <ComposedChart data={data} margin={{ top: 16, right: 12, bottom: 0, left: 0 }} onMouseMove={(chart) => setMouseDate(String(chart.activeLabel))} onMouseLeave={() => setMouseDate("")}>
-                <defs>
-                  <linearGradient id="light" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="var(--color-sand)" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="var(--color-sand)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <XAxis dataKey="date" tickFormatter={showDayNumber} tickLine={false} axisLine={false} tick={axisText} />
-                <YAxis orientation="right" tickFormatter={showDollars} tickLine={false} axisLine={false} tick={axisText} />
-                <Tooltip content={() => null} cursor={{ stroke: "var(--color-gray)", strokeDasharray: "4 4" }} />
-                <Bar dataKey="shops" stackId="day" fill="var(--color-shops)" maxBarSize={14} animationDuration={400} />
-                <Bar dataKey="wholesale" stackId="day" fill="var(--color-wholesale)" maxBarSize={14} animationDuration={400} />
-                <Area dataKey="total" type="monotone" stroke="var(--color-sand)" strokeWidth={2.5} fill="url(#light)" animationDuration={400} zIndex={500} className="glow" activeDot={{ r: 6, fill: "var(--color-sand)", stroke: "var(--color-panel)", strokeWidth: 3 }} />
-                <ReferenceDot x={lastDay.date} y={lastDay.total} r={5} fill="var(--color-sand)" stroke="none" />
-              </ComposedChart>
-            </ResponsiveContainer>
-          </div>
-        </>
-      )}
+      {sum > 0 && <DayInfo data={data} day={day} isYear={isYear} />}
+      {sum > 0 && view === "road" && <Trail data={data} onChoose={setChosenDate} />}
+      {sum > 0 && view !== "road" && <Columns data={data} day={day} view={view} onChoose={setChosenDate} />}
     </section>
   );
 }

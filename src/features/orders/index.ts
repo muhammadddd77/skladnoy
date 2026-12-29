@@ -1,1 +1,1 @@
-export { getOrders } from "./api";
+export { getOrders } from "./actions";

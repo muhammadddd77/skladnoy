@@ -1,13 +1,18 @@
+"use client";
+
 import { useRef } from "react";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { WarehouseIcon } from "@phosphor-icons/react";
 import LiquidGlass from "liquid-glass-react";
-import { Outlet, useLocation } from "react-router";
+import { usePathname } from "next/navigation";
 import back from "../../3d/auth-back.webp";
 import front from "../../3d/auth-front.webp";
 import phone from "../../3d/auth-phone.webp";
+import { ThemeButton } from "../theme";
+import type { Theme } from "../theme";
 
-export default function AuthLayout() {
-  const { pathname } = useLocation();
+export default function AuthLayout({ theme, children }: { theme: Theme; children: ReactNode }) {
+  const pathname = usePathname();
   const page = useRef<HTMLElement>(null);
 
   function moveMouse(event: MouseEvent<HTMLElement>) {
@@ -22,18 +27,21 @@ export default function AuthLayout() {
     <main ref={page} onMouseMove={moveMouse} className={"auth auth-" + pathname.slice(1)}>
       <div className="scene">
         <picture>
-          <source media="(max-width: 767px)" srcSet={phone} />
-          <img src={back} alt="" className="scene-back" />
+          <source media="(max-width: 767px)" srcSet={phone.src} />
+          <img src={back.src} alt="" className="scene-back" />
         </picture>
-        <img src={front} alt="" className="scene-front" />
+        <img src={front.src} alt="" className="scene-front" />
       </div>
 
+      <div className="auth-theme"><ThemeButton theme={theme} /></div>
+
       <div key={pathname} className="auth-panel">
-        <LiquidGlass mouseContainer={page} style={{ position: "absolute", top: "50%", left: "50%" }} cornerRadius={28} padding="0" displacementScale={90} blurAmount={0.1} saturation={150} aberrationIntensity={3} elasticity={0}>
+        <LiquidGlass mouseContainer={page} style={{ position: "absolute", top: "50%", left: "50%" }} cornerRadius={28} padding="0" displacementScale={40} blurAmount={0.5} saturation={120} aberrationIntensity={0} elasticity={0}>
           <div className="auth-glass" />
         </LiquidGlass>
         <div className="auth-content">
-          <Outlet />
+          <div className="auth-logo"><WarehouseIcon />Склад и продажи</div>
+          {children}
         </div>
       </div>
     </main>

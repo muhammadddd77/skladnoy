@@ -1,4 +1,6 @@
-import { Link } from "react-router";
+"use client";
+
+import Link from "next/link";
 import { useUserStore } from "../../shared/lib/userStore";
 
 export default function Forbidden() {
@@ -18,7 +20,7 @@ export default function Forbidden() {
     <div className="auth-form">
       <h1 className="title mb-6">Нет доступа</h1>
       <p>{text}</p>
-      <Link to={path} className="button mt-8">{button}</Link>
+      <Link href={path} className="button mt-8">{button}</Link>
     </div>
   );
 }

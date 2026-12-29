@@ -1,0 +1,205 @@
+.toast-place {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 20;
+  width: 330px;
+}
+.toast {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+  align-items: center;
+  min-height: 92px;
+  padding: 10px 4px 12px 134px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 56px 60%, rgb(95 227 143 / 0.2), transparent 190px),
+    var(--panel), var(--color-bg);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.3), inset 0 1px rgb(255 255 255 / 0.08);
+  animation:
+    toast-come 0.5s 1.4s cubic-bezier(0.16, 1, 0.3, 1) backwards,
+    toast-leave 0.3s 6.4s ease-in forwards;
+}
+.toast::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--color-done);
+  transform-origin: left;
+  animation: toast-time 5s 1.4s linear forwards;
+}
+@media (hover: hover) {
+  .toast:hover {
+    animation-play-state: running, paused;
+  }
+  .toast:hover::after {
+    animation-play-state: paused;
+  }
+}
+.toast:focus-within {
+  animation-play-state: running, paused;
+}
+.toast:focus-within::after {
+  animation-play-state: paused;
+}
+
+.toast-cart {
+  --size: 200px;
+  --stop: calc(100vw - 292px);
+  position: fixed;
+  bottom: 34px;
+  left: 0;
+  z-index: 1;
+  width: var(--size);
+  aspect-ratio: 0.79;
+  background: url("../../3d/cart.webp") bottom / contain no-repeat;
+  opacity: 0;
+  transform-origin: bottom;
+  pointer-events: none;
+  animation: toast-drive 1.8s cubic-bezier(0.45, 0.05, 0.4, 1);
+}
+.toast-cart::before {
+  content: "";
+  position: absolute;
+  inset: auto 2% -4% -8%;
+  z-index: -1;
+  height: 13%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.6);
+  filter: blur(12px);
+}
+.toast-film {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 134px;
+  background: url("../../3d/rolik.webp") center / cover;
+  mask-image: linear-gradient(90deg, #000 72%, transparent);
+}
+.toast-film video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.toast-stamp {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  width: 26px;
+  height: 26px;
+  fill: rgb(12 70 38 / 0.88);
+  stroke: #7df0a8;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: toast-stamp 0.35s 4.3s cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+.toast-stamp path {
+  fill: none;
+  stroke-width: 4;
+}
+
+.toast-text {
+  min-width: 0;
+  color: var(--color-gray);
+  font-size: 13px;
+}
+.toast-text b {
+  color: var(--color-text);
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+.toast-text p {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.toast-text .toast-plus {
+  color: var(--color-plus);
+  font-weight: 500;
+}
+.toast-close {
+  display: grid;
+  align-self: start;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-top: -10px;
+  color: var(--color-gray);
+}
+.toast-close:hover {
+  color: var(--color-text);
+}
+
+@keyframes toast-drive {
+  0% {
+    opacity: 1;
+    transform: translateX(calc(var(--size) * -1.2));
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(calc(var(--stop) - var(--size) / 2)) scale(0.42);
+  }
+}
+@keyframes toast-come {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+  }
+}
+@keyframes toast-leave {
+  to {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+@keyframes toast-time {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes toast-stamp {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@media (max-width: 767px) {
+  .toast-place {
+    right: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: auto;
+  }
+  .toast-cart {
+    --size: 150px;
+    --stop: 72px;
+    bottom: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none, toast-leave 0.01s 5s forwards;
+  }
+  .toast-cart {
+    display: none;
+  }
+  .toast-stamp {
+    animation: none;
+  }
+  .toast-film video {
+    display: none;
+  }
+}

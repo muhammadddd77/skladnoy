@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router";
+import Link from "next/link";
+import { getData } from "../../shared/api/getData";
 import { queryKeys } from "../../shared/api/queryKeys";
 import { showDateTime, showMoney } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
@@ -7,18 +8,18 @@ import Loading from "../../shared/ui/Loading";
 import { getOrders } from "../orders";
 
 function getLetters(name: string) {
-  const words = name.split(" ");
-  return words.slice(0, 2).map((word) => word.slice(0, 1)).join("");
+  const letters = name.split(" ").map((word) => word[0]);
+  return letters.slice(0, 2).join("");
 }
 
 export default function NewOrders() {
-  const { data, error, isPending, refetch } = useQuery({ queryKey: [queryKeys.orders, "NEW"], queryFn: () => getOrders("NEW") });
+  const { data, error, isPending, refetch } = useQuery({ queryKey: [queryKeys.orders, "NEW"], queryFn: () => getData(getOrders("NEW")) });
 
   return (
     <section className="panel">
       <div className="panel-top">
         <h2>Новые заказы</h2>
-        <Link to="/orders" className="link">Все заказы</Link>
+        <Link href="/orders" className="link">Все заказы</Link>
       </div>
 
       {isPending && <Loading />}
@@ -34,7 +35,7 @@ export default function NewOrders() {
           </div>
           <p className="text-gray">{order.itemsCount} поз.</p>
           <p className="row-money">{showMoney(order.total)}</p>
-          <Link to={"/orders/" + order.id} className="button">Открыть</Link>
+          <Link href={"/orders/" + order.id} className="button-dark">Открыть</Link>
         </div>
       ))}
     </section>

@@ -1,18 +1,27 @@
+"use client";
+
 import { useState } from "react";
+import type { ReactNode } from "react";
 import { ArrowUUpLeftIcon, ClipboardTextIcon, FileTextIcon, HouseIcon, LinkIcon, ListIcon, PackageIcon, PlusIcon, SignOutIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon, WarehouseIcon, XIcon } from "@phosphor-icons/react";
 import { useQuery } from "@tanstack/react-query";
-import { Link, NavLink, Outlet } from "react-router";
+import Link from "next/link";
 import { getDashboard } from "../../features/dashboard";
-import { logout } from "../api/client";
+import { exit } from "../../features/auth";
+import { ThemeButton } from "../../features/theme";
+import type { Theme } from "../../features/theme";
+import { getData } from "../api/getData";
 import { queryKeys } from "../api/queryKeys";
 import { getCurrentMonth } from "../lib/format";
 import { useUserStore } from "../lib/userStore";
+import MenuLink from "./MenuLink";
 
-export default function AdminLayout() {
+export default function AdminLayout({ theme, children }: { theme: Theme; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const user = useUserStore((state) => state.user);
   const month = getCurrentMonth();
-  const { data } = useQuery({ queryKey: [queryKeys.dashboard, month], queryFn: () => getDashboard(month) });
+  const { data } = useQuery({ queryKey: [queryKeys.dashboard, month], queryFn: () => getData(getDashboard(month)) });
+  const newOrders = data?.newOrdersCount || 0;
+  const newReturns = data?.pendingReturnsCount || 0;
 
   function closeMenu() {
     setOpen(false);
@@ -30,34 +39,35 @@ export default function AdminLayout() {
         </div>
 
         <nav onClick={closeMenu}>
-          <NavLink to="/" end><HouseIcon />Главная</NavLink>
+          <MenuLink href="/"><HouseIcon />Главная</MenuLink>
 
           <p>Склад</p>
-          <NavLink to="/products"><PackageIcon />Товары</NavLink>
-          <NavLink to="/batches"><StackIcon />Партии и движения</NavLink>
-          <NavLink to="/transfer"><TruckIcon />Выход со склада</NavLink>
+          <MenuLink href="/products"><PackageIcon />Товары</MenuLink>
+          <MenuLink href="/batches"><StackIcon />Партии и движения</MenuLink>
+          <MenuLink href="/transfer"><TruckIcon />Выход со склада</MenuLink>
 
           <p>Оптовики</p>
-          <NavLink to="/orders"><ClipboardTextIcon />Заказы{data && data.newOrdersCount > 0 && <b>{data.newOrdersCount}</b>}</NavLink>
-          <NavLink to="/wholesalers"><UsersIcon />Оптовики и долги</NavLink>
-          <NavLink to="/links"><LinkIcon />Ссылки на заказ</NavLink>
-          <NavLink to="/shipments"><FileTextIcon />Накладные</NavLink>
+          <MenuLink href="/orders"><ClipboardTextIcon />Заказы{newOrders > 0 && <b>{newOrders}</b>}</MenuLink>
+          <MenuLink href="/wholesalers"><UsersIcon />Оптовики и долги</MenuLink>
+          <MenuLink href="/links"><LinkIcon />Ссылки на заказ</MenuLink>
+          <MenuLink href="/shipments"><FileTextIcon />Накладные</MenuLink>
 
           <p>Магазины</p>
-          <NavLink to="/shops"><StorefrontIcon />Магазины и кассиры</NavLink>
-          <NavLink to="/returns"><ArrowUUpLeftIcon />Возвраты{data && data.pendingReturnsCount > 0 && <b>{data.pendingReturnsCount}</b>}</NavLink>
+          <MenuLink href="/shops"><StorefrontIcon />Магазины и кассиры</MenuLink>
+          <MenuLink href="/returns"><ArrowUUpLeftIcon />Возвраты{newReturns > 0 && <b>{newReturns}</b>}</MenuLink>
 
-          <Link to="/receipts/new" className="menu-receipt"><PlusIcon />Приход</Link>
+          <Link href="/receipts/new" className="menu-receipt"><PlusIcon />Приход</Link>
         </nav>
 
+        <div className="menu-theme">Тема<ThemeButton theme={theme} /></div>
         <div className="menu-user">
           {user?.name}
-          <button onClick={logout}><SignOutIcon />Выйти</button>
+          <button onClick={exit}><SignOutIcon />Выйти</button>
         </div>
       </aside>
 
       <main className="content">
-        <Outlet />
+        {children}
       </main>
     </div>
   );
