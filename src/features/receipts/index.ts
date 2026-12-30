@@ -1,1 +1,4 @@
-export { postReceipt } from "./actions";
+export { default as NewReceipt } from "./NewReceipt";
+export { default as ReceiptPage } from "./ReceiptPage";
+export { default as Receipts } from "./Receipts";
+export { getReceipt, postReceipt } from "./actions";

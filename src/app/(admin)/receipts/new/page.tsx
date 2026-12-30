@@ -1,5 +1,5 @@
-import Soon from "../../../../shared/ui/Soon";
+import { NewReceipt } from "../../../../features/receipts";
 
 export default function Page() {
-  return <Soon title="Приход" />;
+  return <NewReceipt />;
 }
