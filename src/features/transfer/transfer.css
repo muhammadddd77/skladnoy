@@ -1,0 +1,42 @@
+.choices {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: 0.2s;
+}
+.choice svg {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  color: var(--color-gray);
+}
+.choice b {
+  font-weight: 500;
+}
+.choice small {
+  display: block;
+  color: var(--color-gray);
+  font-size: 13px;
+}
+.choice:hover {
+  background: var(--hover);
+}
+.choice[aria-pressed="true"] {
+  border-color: var(--color-sand);
+  background: rgb(255 170 80 / 0.14);
+}
+.choice[aria-pressed="true"] svg {
+  color: var(--color-sand);
+}

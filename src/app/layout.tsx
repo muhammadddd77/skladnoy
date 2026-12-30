@@ -8,6 +8,7 @@ import "../shared/ui/list.css";
 import "../shared/layout/menu.css";
 import "../features/auth/auth.css";
 import "../features/dashboard/dashboard.css";
+import "../features/transfer/transfer.css";
 import "../features/theme/theme.css";
 
 export const metadata: Metadata = { title: "Склад и продажи", icons: "/favicon.svg" };

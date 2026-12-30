@@ -1,5 +1,5 @@
-import Soon from "../../../shared/ui/Soon";
+import { TransferPage } from "../../../features/transfer";
 
 export default function Page() {
-  return <Soon title="Выход со склада" />;
+  return <TransferPage />;
 }
