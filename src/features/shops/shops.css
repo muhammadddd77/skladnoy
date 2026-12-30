@@ -1,0 +1,48 @@
+.shops {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.shop-top {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 14px;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.shop-top svg {
+  width: 20px;
+  height: 20px;
+}
+
+.shop-numbers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.shop-numbers dt {
+  color: var(--color-gray);
+  font-size: 13px;
+}
+.shop-numbers div:nth-child(2) {
+  line-height: 32px;
+  text-align: right;
+}
+.shop-numbers .shop-cashiers {
+  flex: 1 0 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 767px) {
+  .shop-numbers .total-money {
+    font-size: min(22px, 5.6vw);
+    white-space: nowrap;
+  }
+}

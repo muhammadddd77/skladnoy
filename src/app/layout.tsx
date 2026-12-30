@@ -12,6 +12,7 @@ import "../features/transfer/transfer.css";
 import "../features/products/products.css";
 import "../features/admin/admin.css";
 import "../features/receipts/receipts.css";
+import "../features/shops/shops.css";
 import "../features/theme/theme.css";
 
 export const metadata: Metadata = { title: "Склад и продажи", icons: "/favicon.svg" };

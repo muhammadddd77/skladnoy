@@ -1,5 +1,5 @@
-import Soon from "../../../shared/ui/Soon";
+import { Shops } from "../../../features/shops";
 
 export default function Page() {
-  return <Soon title="Магазины и кассиры" />;
+  return <Shops />;
 }
