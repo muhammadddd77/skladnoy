@@ -6,7 +6,7 @@ import { ArrowUUpLeftIcon, ClipboardTextIcon, FileTextIcon, HouseIcon, LinkIcon,
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { getDashboard } from "../../features/dashboard";
-import { exit } from "../../features/auth";
+import { ExitButton } from "../../features/auth";
 import { ThemeButton } from "../../features/theme";
 import type { Theme } from "../../features/theme";
 import { getData } from "../api/getData";
@@ -62,7 +62,7 @@ export default function AdminLayout({ theme, children }: { theme: Theme; childre
         <div className="menu-theme">Тема<ThemeButton theme={theme} /></div>
         <div className="menu-user">
           {user?.name}
-          <button onClick={exit}><SignOutIcon />Выйти</button>
+          <ExitButton><SignOutIcon />Выйти</ExitButton>
         </div>
       </aside>
 

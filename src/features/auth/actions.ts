@@ -1,24 +1,32 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { clearCookies, request, saveCookie, saveTokens, send } from "../../shared/api/request";
-import type { AuthResponse } from "../../shared/api/types";
+import { api } from "../../shared/api/api";
+import { cookieSettings, tokenSettings } from "../../shared/api/cookieSettings";
+import { getError } from "../../shared/api/getError";
+import type { Answer, AuthResponse, User } from "../../shared/api/types";
+import type { LoginData } from "./schema";
 
-export type LoginData = { login: string; password: string };
+export async function login(form: LoginData): Promise<Answer<User>> {
+  try {
+    const { data } = await api.post<AuthResponse>("/auth/login", form);
+    const store = await cookies();
 
-export async function login(form: LoginData) {
-  const { data, error, status } = await send<AuthResponse>("post", "/auth/login", form);
-  if (!data) return { error, status };
+    store.set("accessToken", data.accessToken, tokenSettings);
+    store.set("refreshToken", data.refreshToken, cookieSettings);
+    store.set("user", JSON.stringify(data.user), cookieSettings);
 
-  await saveTokens(data);
-  await saveCookie("user", JSON.stringify(data.user));
-  return { data: data.user, status };
+    return { data: data.user };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
 export async function logout() {
-  await request("get", "/auth/me");
-
-  const store = await cookies();
-  await request("post", "/auth/logout", { refreshToken: store.get("refreshToken")?.value });
-  await clearCookies();
+  try {
+    const store = await cookies();
+    await api.post("/auth/logout", { refreshToken: store.get("refreshToken")?.value });
+  } catch (error) {
+    console.error(error);
+  }
 }

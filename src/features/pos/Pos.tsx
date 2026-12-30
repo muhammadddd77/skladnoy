@@ -1,7 +1,4 @@
-"use client";
-
-import Button from "../../shared/ui/Button";
-import { exit } from "../auth";
+import { ExitButton } from "../auth";
 import { ThemeButton } from "../theme";
 import type { Theme } from "../theme";
 
@@ -12,7 +9,7 @@ export default function Pos({ theme }: { theme: Theme }) {
         <h1 className="title">Касса</h1>
         <div className="flex items-center gap-3">
           <ThemeButton theme={theme} />
-          <Button onClick={exit}>Выйти</Button>
+          <ExitButton className="button">Выйти</ExitButton>
         </div>
       </div>
     </main>

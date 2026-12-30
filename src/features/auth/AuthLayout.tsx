@@ -45,5 +45,5 @@ export default function AuthLayout({ theme, children }: { theme: Theme; children
         </div>
       </div>
     </main>
-  );
+  )
 }

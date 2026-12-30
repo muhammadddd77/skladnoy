@@ -1,11 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useUserStore } from "../../shared/lib/userStore";
+import type { User } from "../../shared/api/types";
 
-export default function Forbidden() {
-  const user = useUserStore((state) => state.user);
-
+export default function Forbidden({ user }: { user: User | null }) {
   let text = "Касса открыта только кассиру";
   let button = "На главную";
   let path = "/";

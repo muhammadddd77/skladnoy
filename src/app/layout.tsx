@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import { getTheme, getUser } from "./cookies";
 import Providers from "./Providers";
 import "./index.css";
+import "../features/auth/auth.css";
 import "../features/theme/theme.css";
 
 export const metadata: Metadata = { title: "Склад и продажи", icons: "/favicon.svg" };
