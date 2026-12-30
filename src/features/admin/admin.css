@@ -1,0 +1,53 @@
+.admin-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 20px;
+  padding: 72px 0 28px;
+}
+
+.admin-letter {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 20px;
+  background: var(--gloss);
+  font-family: var(--font-title);
+  font-size: 28px;
+  font-weight: 500;
+  box-shadow: var(--gloss-edge), 0 8px 24px rgb(0 0 0 / 0.4);
+}
+
+.admin-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.admin-link b {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.admin-link svg {
+  width: 18px;
+  height: 18px;
+}
+.admin-link:hover {
+  color: var(--color-sand);
+}
+
+@media (max-width: 767px) {
+  .admin-name {
+    flex-basis: 120px;
+  }
+
+  .admin-top {
+    padding: 24px 0;
+  }
+  .admin-top .button-dark {
+    justify-content: center;
+    width: 100%;
+  }
+}
