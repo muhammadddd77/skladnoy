@@ -1,24 +1,53 @@
 "use server";
 
-import { request } from "../../shared/api/request";
-import type { List, Movement, Product, ProductDetails, ProductInput } from "../../shared/api/types";
+import { revalidatePath } from "next/cache";
+import { api, getPages } from "../../shared/api/api";
+import { getError } from "../../shared/api/getError";
+import type { Answer, List, Movement, Product, ProductDetails, ProductInput } from "../../shared/api/types";
 
-export async function getProducts(search: string, cursor: string | null) {
-  return request<List<Product>>("get", "/products", { search, cursor });
+export async function getProducts(search: string, pages: number): Promise<Answer<List<Product>>> {
+  try {
+    const data = await getPages<Product>("/products", { search }, pages);
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
-export async function getProduct(id: string) {
-  return request<ProductDetails>("get", "/products/" + id);
+export async function getProduct(id: string): Promise<Answer<ProductDetails>> {
+  try {
+    const { data } = await api.get<ProductDetails>("/products/" + id);
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
-export async function getMovements(id: string, cursor: string | null) {
-  return request<List<Movement>>("get", "/products/" + id + "/movements", { cursor });
+export async function getMovements(id: string, pages: number): Promise<Answer<List<Movement>>> {
+  try {
+    const data = await getPages<Movement>("/products/" + id + "/movements", {}, pages);
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
-export async function postProduct(product: ProductInput) {
-  return request<Product>("post", "/products", product);
+export async function postProduct(product: ProductInput): Promise<Answer<Product>> {
+  try {
+    const { data } = await api.post<Product>("/products", product);
+    revalidatePath("/", "layout");
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
-export async function patchProduct(id: string, product: ProductInput) {
-  return request<Product>("patch", "/products/" + id, product);
+export async function patchProduct(id: string, product: ProductInput): Promise<Answer<Product>> {
+  try {
+    const { data } = await api.patch<Product>("/products/" + id, product);
+    revalidatePath("/", "layout");
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }

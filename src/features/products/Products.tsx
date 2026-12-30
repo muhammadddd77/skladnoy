@@ -1,73 +1,50 @@
-"use client";
-
-import { useState } from "react";
-import { PackageIcon, PlusIcon } from "@phosphor-icons/react";
-import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
+import { Suspense } from "react";
+import { PackageIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { getData } from "../../shared/api/getData";
-import { queryKeys } from "../../shared/api/queryKeys";
-import type { Product } from "../../shared/api/types";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
+import MoreButton from "../../shared/ui/MoreButton";
 import Search from "../../shared/ui/Search";
 import { getProducts } from "./actions";
-import ProductForm from "./ProductForm";
+import ProductButton from "./ProductButton";
 import ProductTable from "./ProductTable";
 
-export default function Products() {
-  const router = useRouter();
-  const params = useSearchParams();
-  const [open, setOpen] = useState(false);
-  const [newId, setNewId] = useState("");
-  const search = params.get("search") || "";
+type Props = {
+  search: string;
+  pages: number;
+  newId: string;
+};
 
-  const { data, error, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useInfiniteQuery({
-    queryKey: [queryKeys.products, "list", search],
-    queryFn: ({ pageParam }) => getData(getProducts(search, pageParam)),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page) => page.nextCursor,
-    placeholderData: keepPreviousData,
-  });
+async function ProductList({ search, pages, newId }: Props) {
+  const { data, error } = await getProducts(search, pages);
 
-  const products = data?.pages.flatMap((page) => page.items) || [];
-  const isEmpty = data && products.length === 0;
+  if (!data) return <ErrorBox text={error} />;
+  if (data.items.length === 0 && search) return <p className="text-gray">Ничего не нашли. Проверьте название или код.</p>;
+  if (data.items.length === 0) return <p className="text-gray">Товаров пока нет. Нажмите «Новый товар», и первый появится здесь.</p>;
 
-  function showNew(product: Product) {
-    setOpen(false);
-    setNewId(product.id);
-    router.push("/products");
-  }
+  return (
+    <>
+      <ProductTable products={data.items} newId={newId} />
+      {data.nextCursor && <MoreButton pages={pages} />}
+    </>
+  );
+}
 
+export default function Products({ search, pages, newId }: Props) {
   return (
     <>
       <div className="page-top">
         <h1 className="title">Товары</h1>
         <div className="page-buttons">
-          <button onClick={() => setOpen(true)} className="button-dark"><PackageIcon />Новый товар</button>
+          <ProductButton><PackageIcon />Новый товар</ProductButton>
           <Link href="/receipts/new" className="button"><PlusIcon />Приход</Link>
         </div>
       </div>
 
       <section className="panel">
         <Search label="Название или код товара" />
-
-        {isPending && <Loading />}
-        {error && <ErrorBox error={error} onRetry={refetch} />}
-        {products.length > 0 && <ProductTable products={products} newId={newId} />}
-        {isEmpty && search && <p className="text-gray">Ничего не нашли. Проверьте название или код.</p>}
-
-        {isEmpty && !search && (
-          <>
-            <p className="mb-4 text-gray">Товаров пока нет. Добавьте первый, и он появится здесь.</p>
-            <button onClick={() => setOpen(true)} className="button-dark">Новый товар</button>
-          </>
-        )}
-
-        {hasNextPage && <button onClick={() => fetchNextPage()} disabled={isFetchingNextPage} className="button-dark mx-auto mt-5">{isFetchingNextPage ? "Загружаем..." : "Загрузить ещё"}</button>}
+        <Suspense fallback={<Loading />}><ProductList search={search} pages={pages} newId={newId} /></Suspense>
       </section>
-
-      {open && <ProductForm onClose={() => setOpen(false)} onSave={showNew} />}
     </>
   );
 }

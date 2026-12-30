@@ -1,11 +1,11 @@
+"use client";
+
 import { useState } from "react";
 import { PackageIcon, PaletteIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getData } from "../../shared/api/getData";
+import { send } from "../../shared/api/send";
 import type { Product, ProductDetails } from "../../shared/api/types";
-import { getErrorText } from "../../shared/lib/errors";
 import { getToday, showQty } from "../../shared/lib/format";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
@@ -19,6 +19,7 @@ import type { ProductData } from "./schema";
 
 type Props = {
   product?: ProductDetails;
+  hideStock?: boolean;
   onClose: () => void;
   onSave: (product: Product) => void;
 };
@@ -28,12 +29,11 @@ function showPrice(price?: number) {
   return price.toFixed(2).replace(".", ",");
 }
 
-export default function ProductForm({ product, onClose, onSave }: Props) {
-  const queryClient = useQueryClient();
+export default function ProductForm({ product, hideStock, onClose, onSave }: Props) {
   const showToast = useToastStore((state) => state.showToast);
-  const [saved, setSaved] = useState<Product | undefined>(product);
+  const [savedId, setSavedId] = useState(product?.id);
 
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(productSchema),
     defaultValues: {
       name: product?.name || "",
@@ -45,39 +45,33 @@ export default function ProductForm({ product, onClose, onSave }: Props) {
     },
   });
 
-  async function saveProduct(data: ProductData) {
-    const { quantity, purchasePrice, ...fields } = data;
-    let newProduct;
+  async function saveProduct({ quantity, purchasePrice, ...fields }: ProductData) {
+    const { data, error } = await send(savedId ? patchProduct(savedId, fields) : postProduct(fields));
+    if (!data) return setError("root", { message: error });
 
-    if (saved) newProduct = await getData(patchProduct(saved.id, fields));
-    else newProduct = await getData(postProduct(fields));
+    let text = "Товар создан";
+    let plus = "";
 
-    setSaved(newProduct);
+    setSavedId(data.id);
+    if (product) text = "Изменения сохранены";
 
     if (quantity > 0) {
-      const item = { productId: newProduct.id, quantity, purchasePrice };
-      await getData(postReceipt({ date: getToday(), items: [item], expenses: [] }));
+      const item = { productId: data.id, quantity, purchasePrice };
+      const receipt = await send(postReceipt({ date: getToday(), items: [item], expenses: [] }));
+
+      if (!receipt.data) return setError("root", { message: receipt.error });
+      plus = "+" + showQty(quantity) + " на склад";
     }
 
-    return newProduct;
+    showToast(text, data.name, plus);
+    onSave(data);
   }
-
-  function finish(newProduct: Product, data: ProductData) {
-    const title = product ? "Изменения сохранены" : "Товар создан";
-    const plus = data.quantity > 0 ? "+" + showQty(data.quantity) + " на склад" : "";
-
-    showToast(title, newProduct.name, plus);
-    onSave(newProduct);
-  }
-
-  const mutation = useMutation({
-    mutationFn: saveProduct,
-    onSuccess: finish,
-    onSettled: () => queryClient.invalidateQueries(),
-  });
 
   let title = "Новый товар";
   let quantityLabel = "Количество, шт";
+  let buttonText = "Сохранить товар";
+
+  if (isSubmitting) buttonText = "Сохраняем...";
 
   if (product) {
     title = "Изменить товар";
@@ -86,23 +80,23 @@ export default function ProductForm({ product, onClose, onSave }: Props) {
 
   return (
     <Modal title={title} onClose={onClose}>
-      <form onSubmit={handleSubmit((data) => mutation.mutate(data))} noValidate autoComplete="off">
+      <form onSubmit={handleSubmit(saveProduct)} noValidate autoComplete="off">
         {product && <ProductNow product={product} />}
 
         <div className="two">
           <Input label="Название" icon={<PackageIcon />} placeholder="Термос 1 л" error={errors.name?.message} {...register("name")} />
           <Input label="Цвет, если есть" icon={<PaletteIcon />} placeholder="синий" error={errors.color?.message} {...register("color")} />
-          <Input label={quantityLabel} icon={<StackIcon />} placeholder="0" inputMode="numeric" error={errors.quantity?.message} {...register("quantity")} />
-          <Input label="Цена закупки, $" icon={<TruckIcon />} placeholder="0,00" inputMode="decimal" error={errors.purchasePrice?.message} {...register("purchasePrice")} />
+          {!hideStock && <Input label={quantityLabel} icon={<StackIcon />} placeholder="0" inputMode="numeric" error={errors.quantity?.message} {...register("quantity")} />}
+          {!hideStock && <Input label="Цена закупки, $" icon={<TruckIcon />} placeholder="0,00" inputMode="decimal" error={errors.purchasePrice?.message} {...register("purchasePrice")} />}
           <Input label="Цена для оптовика, $" icon={<UsersIcon />} placeholder="0,00" inputMode="decimal" error={errors.wholesalePrice?.message} {...register("wholesalePrice")} />
           <Input label="Цена для магазина, $" icon={<StorefrontIcon />} placeholder="0,00" inputMode="decimal" error={errors.retailPrice?.message} {...register("retailPrice")} />
         </div>
 
-        <p role="alert" className="text-sm text-error">{mutation.isError && getErrorText(mutation.error)}</p>
+        <p role="alert" className="text-sm text-error">{errors.root?.message}</p>
 
         <div className="modal-buttons">
           <button type="button" onClick={onClose} className="button-dark">Отмена</button>
-          <Button disabled={mutation.isPending}>{mutation.isPending ? "Сохраняем..." : "Сохранить товар"}</Button>
+          <Button disabled={isSubmitting}>{buttonText}</Button>
         </div>
       </form>
     </Modal>

@@ -13,16 +13,26 @@ export default function Search({ label }: { label: string }) {
   const timer = useRef(0);
 
   useEffect(() => {
-    if (input.current && input.current !== document.activeElement) input.current.value = search;
+    if (!input.current) return;
+    if (input.current === document.activeElement) return;
+
+    input.current.value = search;
   }, [search]);
 
   useEffect(() => {
     return () => clearTimeout(timer.current);
   }, []);
 
+  function openSearch(text: string) {
+    let address = pathname;
+    if (text) address = pathname + "?search=" + encodeURIComponent(text);
+
+    router.replace(address, { scroll: false });
+  }
+
   function changeSearch(text: string) {
     clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => router.replace(pathname + (text ? "?search=" + encodeURIComponent(text) : ""), { scroll: false }), 300);
+    timer.current = window.setTimeout(() => openSearch(text), 300);
   }
 
   return (

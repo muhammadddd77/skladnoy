@@ -1,6 +1,13 @@
 import { ProductPage } from "../../../../features/products";
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+type Props = {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ pages?: string }>;
+};
+
+export default async function Page({ params, searchParams }: Props) {
   const { id } = await params;
-  return <ProductPage id={id} />;
+  const { pages } = await searchParams;
+
+  return <ProductPage id={id} pages={Number(pages) || 1} />;
 }

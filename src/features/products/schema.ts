@@ -1,8 +1,5 @@
 import { z } from "zod";
-
-function getNumber(text: string) {
-  return Number(text.replace(/\s/g, "").replace(",", "."));
-}
+import { getNumber } from "../../shared/lib/numbers";
 
 const number = z.string().transform(getNumber);
 const quantity = z.number("Введите число").int("Только целое число").min(0, "Не меньше нуля").max(1000000, "Не больше 1 000 000");
