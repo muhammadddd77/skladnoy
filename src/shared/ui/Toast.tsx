@@ -1,3 +1,5 @@
+"use client";
+
 import { useRef } from "react";
 import type { AnimationEvent } from "react";
 import { XIcon } from "@phosphor-icons/react";

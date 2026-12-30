@@ -2,7 +2,12 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export default function MenuLink({ href, children }: { href: string; children: ReactNode }) {
+type Props = {
+  href: string;
+  children: ReactNode;
+};
+
+export default function MenuLink({ href, children }: Props) {
   const pathname = usePathname();
   let isActive = pathname.startsWith(href);
 

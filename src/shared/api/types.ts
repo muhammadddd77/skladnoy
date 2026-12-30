@@ -85,6 +85,7 @@ export type Cashier = { id: string; name: string; login: string; shop: Ref; isAc
 export type ShopInput = { name: string; address?: string };
 export type CashierInput = { name: string; login: string; password: string; shopId: string };
 export type CashierPatch = { name?: string; password?: string; shopId?: string; isActive?: boolean };
+
 export type Shipment = {
   id: string;
   number: string;
@@ -97,6 +98,7 @@ export type Shipment = {
 
 export type Line = { product: Ref; quantity: number; price: number; sum: number };
 export type ShipmentDetails = Shipment & { items: Line[]; orderId: string | null };
+
 export type WholesalerInput = {
   name: string;
   phone: string;
@@ -119,6 +121,7 @@ export type Wholesaler = {
 };
 
 export type Payment = { id: string; amount: number; createdAt: string };
+
 export type OrderLinkInput = {
   wholesalerId?: string;
   expiresAt?: string;
@@ -143,6 +146,7 @@ export type PublicLink = {
 export type PublicOrderInput = { name: string; phone: string; items: QtyItem[] };
 export type PublicOrder = { number: string; total: number; items: Line[] };
 export type OrderStatus = "NEW" | "SHIPPED" | "COMPLETED" | "CANCELLED";
+
 export type Order = {
   id: string;
   number: string;
@@ -203,4 +207,5 @@ export type ReturnRequest = {
 
 export type ApiError = { error: { code: string; message: string; details?: unknown } };
 
+export type Shortage = { productId: string; available: number };
 export type Answer<T> = { data?: T; error?: string; code?: string; details?: unknown };

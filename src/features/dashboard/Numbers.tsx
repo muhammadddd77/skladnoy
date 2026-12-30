@@ -1,48 +1,59 @@
+import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { ArrowRightIcon } from "@phosphor-icons/react";
 import type { Dashboard } from "../../shared/api/types";
-import { showMoney } from "../../shared/lib/format";
+import { showDollars } from "../../shared/lib/format";
+import Glass from "../../shared/ui/Glass";
 import Money from "./Money";
 
 function getColor(money: number) {
-  if (money < 0) return "number text-error";
-  return "number text-plus";
+  if (money < 0) return "text-error";
+  return "text-plus";
 }
 
 export default function Numbers({ data }: { data: Dashboard }) {
+  const { income, expenses, balance, profit, debt } = data;
+  const max = Math.max(income.total, expenses.total);
+  let text = "Получили больше, чем потратили";
+
+  if (balance < 0) text = "Потратили больше, чем получили";
+
   return (
-    <div className="numbers">
-      <section className="panel numbers-list">
-        <div>
-          <h2>Доходы</h2>
-          <p className="number"><Money money={data.income.total} /></p>
-          <p>магазины {showMoney(data.income.shops)}</p>
-          <p>оптовики {showMoney(data.income.wholesale)}</p>
-        </div>
-        <div>
-          <h2>Расходы</h2>
-          <p className="number"><Money money={data.expenses.total} /></p>
-          <p>закупка {showMoney(data.expenses.purchases)}</p>
-          <p>на приход {showMoney(data.expenses.receiptExpenses)}</p>
-        </div>
-        <div>
-          <h2>Итог месяца</h2>
-          <p className={getColor(data.balance)}><Money money={data.balance} withSign /></p>
-          <p>доходы минус расходы</p>
-        </div>
-        <div>
-          <h2>Прибыль</h2>
-          <p className={getColor(data.profit)}><Money money={data.profit} withSign /></p>
-          <p>заработок на проданном товаре</p>
-        </div>
+    <>
+      <section className="balance">
+        <h2>Итог месяца</h2>
+        <p className={"balance-money " + getColor(balance)}><Money money={balance} withSign /></p>
+        <p>{text}</p>
       </section>
 
-      <Link href="/wholesalers" className="debt">
-        <h2>Долг оптовиков</h2>
-        <p className="number"><Money money={data.debt.total} /></p>
-        <p>должников: {data.debt.debtorsCount}</p>
-        <p className="debt-more">Подробнее <ArrowRightIcon /></p>
-      </Link>
-    </div>
+      <Glass>
+        <section className="numbers">
+          <div>
+            <h2>Доходы</h2>
+            <p className="number"><Money money={income.total} /></p>
+            <progress value={income.total} max={max} aria-hidden="true" />
+            <p className="number-row">Магазины <span>{showDollars(income.shops)}</span></p>
+            <p className="number-row">Оптовики <span>{showDollars(income.wholesale)}</span></p>
+          </div>
+          <div>
+            <h2>Расходы</h2>
+            <p className="number"><Money money={expenses.total} /></p>
+            <progress value={expenses.total} max={max} aria-hidden="true" />
+            <p className="number-row">Закупка <span>{showDollars(expenses.purchases)}</span></p>
+            <p className="number-row">Дорога <span>{showDollars(expenses.receiptExpenses)}</span></p>
+          </div>
+          <div>
+            <h2>Прибыль</h2>
+            <p className={"number " + getColor(profit)}><Money money={profit} withSign /></p>
+            <p>Заработали на проданном товаре</p>
+          </div>
+          <Link href="/wholesalers" className="debt">
+            <h2>Нам должны</h2>
+            <p className="number"><Money money={debt.total} /></p>
+            <p>Оптовиков с долгом: {debt.debtorsCount}</p>
+            <p className="debt-more">Подробнее <ArrowRightIcon /></p>
+          </Link>
+        </section>
+      </Glass>
+    </>
   );
 }

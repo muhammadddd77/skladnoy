@@ -1,27 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { ArrowUUpLeftIcon, ClipboardTextIcon, FileTextIcon, HouseIcon, LinkIcon, ListIcon, PackageIcon, PlusIcon, SignOutIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon, WarehouseIcon, XIcon } from "@phosphor-icons/react";
-import { useQuery } from "@tanstack/react-query";
+import { ArrowUUpLeftIcon, ClipboardTextIcon, FileTextIcon, HouseIcon, LinkIcon, ListIcon, PackageIcon, PlusIcon, ReceiptIcon, SignOutIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon, WarehouseIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { getDashboard } from "../../features/dashboard";
+import { useRouter } from "next/navigation";
 import { ExitButton } from "../../features/auth";
 import { ThemeButton } from "../../features/theme";
 import type { Theme } from "../../features/theme";
-import { getData } from "../api/getData";
-import { queryKeys } from "../api/queryKeys";
-import { getCurrentMonth } from "../lib/format";
-import { useUserStore } from "../lib/userStore";
+import type { User } from "../api/types";
 import MenuLink from "./MenuLink";
 
-export default function AdminLayout({ theme, children }: { theme: Theme; children: ReactNode }) {
+type Props = {
+  user: User | null;
+  theme: Theme;
+  newOrders: number;
+  newReturns: number;
+  children: ReactNode;
+};
+
+export default function AdminLayout({ user, theme, newOrders, newReturns, children }: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
-  const user = useUserStore((state) => state.user);
-  const month = getCurrentMonth();
-  const { data } = useQuery({ queryKey: [queryKeys.dashboard, month], queryFn: () => getData(getDashboard(month)) });
-  const newOrders = data?.newOrdersCount || 0;
-  const newReturns = data?.pendingReturnsCount || 0;
+
+  useEffect(() => {
+    function updatePage() {
+      if (!document.hidden) router.refresh();
+    }
+
+    document.addEventListener("visibilitychange", updatePage);
+    return () => document.removeEventListener("visibilitychange", updatePage);
+  }, [router]);
 
   function closeMenu() {
     setOpen(false);
@@ -43,6 +52,7 @@ export default function AdminLayout({ theme, children }: { theme: Theme; childre
 
           <p>Склад</p>
           <MenuLink href="/products"><PackageIcon />Товары</MenuLink>
+          <MenuLink href="/receipts"><ReceiptIcon />Приходы</MenuLink>
           <MenuLink href="/batches"><StackIcon />Партии и движения</MenuLink>
           <MenuLink href="/transfer"><TruckIcon />Выход со склада</MenuLink>
 
@@ -60,8 +70,8 @@ export default function AdminLayout({ theme, children }: { theme: Theme; childre
         </nav>
 
         <div className="menu-theme">Тема<ThemeButton theme={theme} /></div>
-        <div className="menu-user">
-          {user?.name}
+        <div onClick={closeMenu} className="menu-user">
+          <MenuLink href="/admin"><i aria-hidden="true">{user?.name[0].toUpperCase()}</i>{user?.name}</MenuLink>
           <ExitButton><SignOutIcon />Выйти</ExitButton>
         </div>
       </aside>

@@ -1,16 +1,19 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { getTheme, getUser } from "./cookies";
-import Providers from "./Providers";
+import { getTheme } from "../features/theme/getTheme";
+import Toast from "../shared/ui/Toast";
 import "./index.css";
+import "../shared/ui/ui.css";
+import "../shared/ui/list.css";
+import "../shared/layout/menu.css";
 import "../features/auth/auth.css";
+import "../features/dashboard/dashboard.css";
 import "../features/theme/theme.css";
 
 export const metadata: Metadata = { title: "Склад и продажи", icons: "/favicon.svg" };
 export const viewport: Viewport = { themeColor: "#0b1015" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const user = await getUser();
   const theme = await getTheme();
 
   return (
@@ -21,7 +24,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400..600&family=Unbounded:wght@500&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <Providers user={user}>{children}</Providers>
+        {children}
+        <Toast />
       </body>
     </html>
   );

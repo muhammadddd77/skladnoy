@@ -1,0 +1,227 @@
+.admin {
+  padding: 0 0 0 256px;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px;
+  animation: clear 0.7s;
+}
+
+.menu {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  width: 256px;
+  padding: 24px 14px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  border-right: 1px solid var(--line);
+  background: var(--menu);
+  backdrop-filter: blur(22px);
+}
+.menu svg {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+}
+
+.menu-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 0 12px;
+  font-family: var(--font-title);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.menu-logo > svg {
+  width: 26px;
+  height: 26px;
+  color: var(--color-sand);
+}
+
+.menu nav p {
+  margin: 14px 0 4px;
+  padding: 0 12px;
+  color: var(--color-gray);
+  font-size: 13px;
+}
+.menu nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+.menu nav a:hover {
+  background: var(--hover);
+}
+.menu nav a[aria-current="page"] {
+  background: var(--active);
+  color: var(--color-sand);
+}
+.menu nav b {
+  display: grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  margin-left: auto;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--color-sand);
+  color: var(--color-sand-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.menu nav .menu-receipt {
+  margin-top: 16px;
+  border: 1px solid var(--line-strong);
+}
+
+.menu-user {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px 0 4px;
+}
+.menu-user a {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: 0.2s;
+}
+.menu-user a:hover {
+  background: var(--hover);
+}
+.menu-user a[aria-current="page"] {
+  background: var(--active);
+  color: var(--color-sand);
+}
+.menu-user i {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--avatar);
+  color: var(--avatar-text);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.menu-user button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  color: var(--color-gray);
+}
+.menu-user button:hover {
+  color: var(--color-text);
+}
+
+.menu-button,
+.menu-close {
+  display: none;
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .admin {
+    padding-left: 76px;
+  }
+
+  .menu {
+    overflow-x: hidden;
+    transition: 0.25s;
+  }
+  .menu:hover,
+  .menu:has(:focus-visible) {
+    background: var(--color-bg);
+    box-shadow: 0 0 60px rgb(0 0 0 / 0.5);
+  }
+  .menu:not(:hover, :has(:focus-visible)) {
+    width: 76px;
+  }
+  .menu:not(:hover, :has(:focus-visible)) :is(nav a, nav p, .menu-logo, .menu-user a, .menu-user button, .menu-theme) {
+    font-size: 0;
+  }
+  .menu:not(:hover, :has(:focus-visible)) :is(.menu-theme, .menu-user button, nav b) {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 1023px) {
+  .admin {
+    padding: 0;
+  }
+
+  .content {
+    padding-top: 80px;
+  }
+
+  .menu {
+    visibility: hidden;
+    background: var(--color-bg);
+    translate: -100%;
+    transition: 0.3s;
+  }
+  .menu.open {
+    visibility: visible;
+    translate: 0;
+  }
+
+  .menu-button {
+    position: absolute;
+    top: 20px;
+    left: 24px;
+    z-index: 5;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--color-field);
+    font-size: 24px;
+  }
+
+  .menu-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .menu nav a {
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .content,
+  .menu {
+    animation: none;
+    transition: none;
+  }
+}

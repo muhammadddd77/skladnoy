@@ -1,67 +1,103 @@
+"use client";
+
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { getData } from "../../shared/api/getData";
-import { queryKeys } from "../../shared/api/queryKeys";
-import type { Dashboard } from "../../shared/api/types";
+import { send } from "../../shared/api/send";
+import { getCurrentMonth, getToday, showDay, showDollars, showMonth, showPercent } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import { getYear } from "./actions";
-import Columns from "./Columns";
-import DayInfo from "./DayInfo";
+import { addBefore, countIncome } from "./countIncome";
+import type { Days } from "./countIncome";
+import IncomeLine from "./IncomeLine";
 import Money from "./Money";
-import Trail from "./Trail";
-
-export type IncomeDay = { date: string; shops: number; wholesale: number; total: number };
 
 type Props = {
-  days: Dashboard["incomeByDay"];
+  days: Days;
+  oldDays: Days;
   month: string;
 };
 
 const periods = [
-  { days: 7, text: "7 дней", view: "boxes" },
-  { days: 14, text: "14 дней", view: "lamps" },
-  { days: 31, text: "Месяц", view: "road" },
-  { days: 12, text: "Год", view: "year" },
+  { count: 7, text: "7 дней", ago: "неделю назад" },
+  { count: 14, text: "14 дней", ago: "две недели назад" },
+  { count: 31, text: "Месяц", ago: "месяц назад" },
+  { count: 12, text: "Год", ago: "год назад" },
 ];
 
-export default function IncomeChart({ days, month }: Props) {
+export default function IncomeChart({ days, oldDays, month }: Props) {
   const [period, setPeriod] = useState(periods[2]);
   const [chosenDate, setChosenDate] = useState("");
+  const [months, setMonths] = useState<Days>([]);
+  const [oldMonths, setOldMonths] = useState<Days>([]);
+  const [errorText, setErrorText] = useState("");
 
-  const view = period.view;
-  const isYear = view === "year";
+  const isYear = period.text === "Год";
   const year = month.slice(0, 4);
-  const { data: months = [], error, isLoading, refetch } = useQuery({ queryKey: [queryKeys.dashboard, "year", year], queryFn: () => getData(getYear(year)), enabled: isYear });
 
-  const items = isYear ? months : days.slice(-period.days);
-  const data = items.map((item) => ({ ...item, total: item.shops + item.wholesale }));
-  const sum = data.reduce((all, item) => all + item.total, 0);
-  const day = data.find((item) => item.date === chosenDate) || data[data.length - 1];
+  async function loadYear() {
+    setErrorText("");
+    const now = await send(getYear(year));
+    setMonths(now.data || []);
+    setErrorText(now.error || "");
+
+    const old = await send(getYear(String(Number(year) - 1)));
+    setOldMonths(old.data || []);
+  }
+
+  function choosePeriod(item: (typeof periods)[number]) {
+    setPeriod(item);
+    if (item.text === "Год" && months.length === 0) loadYear();
+  }
+
+  const readyDays = days.filter((item) => item.date !== getToday() || item.shops + item.wholesale > 0);
+  const allDays = [...oldDays, ...readyDays];
+
+  let data = addBefore(allDays.slice(-period.count), allDays.slice(-period.count * 2, -period.count));
+
+  if (period.text === "Месяц") data = addBefore(readyDays, oldDays);
+  if (isYear) data = addBefore(months.filter((item) => item.date <= getCurrentMonth()), oldMonths);
+
+  const chosen = data.find((item) => item.date === chosenDate);
+  const day = chosen || data[data.length - 1];
+  const sum = countIncome(data).total;
+  const { total, before, shops, wholesale, growth } = countIncome(chosen ? [chosen] : data);
+
+  let title = "Доходы по дням";
+
+  if (isYear) title = "Доходы за " + year + " год";
+  if (chosen) title = isYear ? showMonth(chosen.date) : showDay(chosen.date);
 
   return (
-    <section className="panel film">
-      <div key={view} className={"film-back " + view + "-back"} />
-
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <section className="income">
+      <div className="income-top">
         <div>
-          <h2>{isYear ? "Доходы за " + year + " год" : "Доходы по дням"}</h2>
-          <p className="chart-money"><Money money={sum} /></p>
+          <h2>{title}</h2>
+          <p className="income-money">
+            <span hidden={Boolean(chosen)}><Money money={sum} /></span>
+            {chosen && showDollars(total)}
+            {before > 0 && growth >= 0 && <b className="income-growth">+{showPercent(growth)}</b>}
+            {before > 0 && growth < 0 && <b className="income-growth income-fall">−{showPercent(-growth)}</b>}
+          </p>
+          <p className="text-gray">Магазины {showDollars(shops)}, оптовики {showDollars(wholesale)}</p>
         </div>
-        <div className="tabs">
-          {periods.map((item) => (
-            <button key={item.view} onClick={() => setPeriod(item)} aria-pressed={item === period} className="tab">{item.text}</button>
-          ))}
+
+        <div>
+          <div className="tabs">
+            {periods.map((item) => (
+              <button key={item.text} onClick={() => choosePeriod(item)} aria-pressed={item === period} className="tab">{item.text}</button>
+            ))}
+          </div>
+          <p className="income-names">
+            <span className="income-now">Доходы</span>
+            {before > 0 && <span className="income-before">{showDollars(before)} {period.ago}</span>}
+          </p>
         </div>
       </div>
 
-      {isLoading && <div className="mt-6"><Loading /></div>}
-      {isYear && error && <div className="mt-6"><ErrorBox error={error} onRetry={refetch} /></div>}
-      {data.length > 0 && sum === 0 && <p className="mt-6">За этот период доходов не было</p>}
-
-      {sum > 0 && <DayInfo data={data} day={day} isYear={isYear} />}
-      {sum > 0 && view === "road" && <Trail data={data} onChoose={setChosenDate} />}
-      {sum > 0 && view !== "road" && <Columns data={data} day={day} view={view} onChoose={setChosenDate} />}
+      {isYear && months.length === 0 && !errorText && <Loading />}
+      {isYear && errorText && <ErrorBox text={errorText} onRetry={loadYear} />}
+      {data.length > 0 && sum === 0 && <p>За этот период доходов не было</p>}
+      {sum > 0 && <IncomeLine key={period.text} data={data} day={day} isYear={isYear} onChoose={setChosenDate} />}
     </section>
   );
 }

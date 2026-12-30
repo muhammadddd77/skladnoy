@@ -1,5 +1,8 @@
-import Link from "next/link";
+"use client";
+
 import { PlusIcon, TruckIcon } from "@phosphor-icons/react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getCurrentMonth, showMonth } from "../../shared/lib/format";
 
 function getMonths() {
@@ -14,17 +17,18 @@ function getMonths() {
   return months;
 }
 
-type Props = {
-  month: string;
-  onChange: (month: string) => void;
-};
+export default function Hero({ month }: { month: string }) {
+  const router = useRouter();
 
-export default function Hero({ month, onChange }: Props) {
+  function changeMonth(newMonth: string) {
+    router.push("/?month=" + newMonth, { scroll: false });
+  }
+
   return (
     <div className="page-top">
       <h1 className="title">Главная</h1>
       <div className="page-buttons">
-        <select value={month} onChange={(event) => onChange(event.target.value)} aria-label="Месяц" className="button-dark select">
+        <select key={month} defaultValue={month} onChange={(event) => changeMonth(event.target.value)} aria-label="Месяц" className="button-dark select">
           {getMonths().map((item) => <option key={item} value={item}>{showMonth(item)}</option>)}
         </select>
         <Link href="/transfer" className="button-dark"><TruckIcon />Выход со склада</Link>

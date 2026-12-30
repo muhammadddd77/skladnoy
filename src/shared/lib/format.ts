@@ -1,15 +1,18 @@
-export function showMoney(money: number) {
-  const text = money.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return text.replace(/\s/g, "\u202f") + "\u00a0$";
+function makeNarrow(text: string) {
+  return text.replace(/\s/g, "\u202f");
 }
 
-export function showShort(money: number) {
-  const text = money.toLocaleString("ru-RU", { notation: "compact", maximumSignificantDigits: 3 });
-  return text.replace(/\s/g, " ");
+export function showMoney(money: number) {
+  const text = money.toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return makeNarrow(text) + "\u00a0$";
+}
+
+export function showDollars(money: number) {
+  return makeNarrow(Math.round(money).toLocaleString("ru-RU")) + "\u00a0$";
 }
 
 export function showQty(quantity: number) {
-  return quantity.toLocaleString("ru-RU").replace(/\s/g, "\u202f") + "\u00a0шт";
+  return makeNarrow(quantity.toLocaleString("ru-RU")) + "\u00a0шт";
 }
 
 export function showDate(date: string) {
@@ -39,4 +42,15 @@ export function getToday() {
 
 export function getCurrentMonth() {
   return getToday().slice(0, 7);
+}
+
+export function showPercent(share: number) {
+  const text = (share * 100).toLocaleString("ru-RU", { maximumFractionDigits: 1 });
+  return makeNarrow(text) + "\u00a0%";
+}
+
+export function getMonthBefore(month: string) {
+  const date = new Date(month);
+  date.setUTCMonth(date.getUTCMonth() - 1);
+  return date.toISOString().slice(0, 7);
 }

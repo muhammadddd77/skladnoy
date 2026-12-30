@@ -1,14 +1,21 @@
+"use client";
+
 import { useEffect, useState } from "react";
-import { showMoney } from "../../shared/lib/format";
+import { showDollars } from "../../shared/lib/format";
 
 const steps = 85;
 
-export default function Money({ money, withSign }: { money: number; withSign?: boolean }) {
+type Props = {
+  money: number;
+  withSign?: boolean;
+};
+
+export default function Money({ money, withSign }: Props) {
   const [now, setNow] = useState(0);
 
   useEffect(() => {
-    let step = 0;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) step = steps - 1;
+    const noMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let step = noMotion ? steps - 1 : 0;
 
     const timer = setInterval(() => {
       step++;
@@ -24,7 +31,5 @@ export default function Money({ money, withSign }: { money: number; withSign?: b
   if (now < 0) sign = "−";
   if (now > 0 && withSign) sign = "+";
 
-  const [dollars, cents] = showMoney(Math.abs(now)).split(",");
-
-  return <>{sign}{dollars}<small>,{cents}</small></>;
+  return <>{sign}{showDollars(Math.abs(now))}</>;
 }
