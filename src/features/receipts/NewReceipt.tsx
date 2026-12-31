@@ -8,11 +8,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { send } from "../../shared/api/send";
 import type { Product } from "../../shared/api/types";
+import { getPlus } from "../../shared/lib/numbers";
 import { getToday, showMoney, showPercent, showQty } from "../../shared/lib/format";
 import { noConnection } from "../../shared/lib/noConnection";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
 import CancelButton from "../../shared/ui/CancelButton";
+import Hall from "../../shared/ui/Hall";
 import { ProductForm, ProductSelect } from "../products";
 import { postReceipt } from "./actions";
 import { countBatches, countReceipt } from "./countReceipt";
@@ -35,6 +37,7 @@ export default function NewReceipt() {
   const items = useWatch({ control, name: "items" });
   const expenses = useWatch({ control, name: "expenses" });
   const { purchase, expense, share, total } = countReceipt(items, expenses);
+  const quantity = items.reduce((sum, item) => sum + getPlus(item.quantity), 0);
 
   function addProduct(product: Product) {
     append({ productId: product.id, name: product.name, warehouseQty: product.warehouseQty, quantity: "", purchasePrice: "" });
@@ -60,13 +63,16 @@ export default function NewReceipt() {
 
   return (
     <>
-      <div className="page-top">
-        <h1 className="title">Новый приход</h1>
+      <Hall photo="pallet" quantity={quantity}>
+        <div className="mt-auto">
+          <h1>Новый приход</h1>
+          <p>{quantity > 0 ? "На поддоне " + showQty(quantity) : "Впишите количество, и коробки лягут на поддон"}</p>
+        </div>
         <div>
           <label className="field date-field"><CalendarBlankIcon /><input type="date" max={getToday()} aria-label="Дата прихода" aria-invalid={Boolean(errors.date)} {...register("date")} /></label>
           {errors.date && <p className="cell-error">{errors.date.message}</p>}
         </div>
-      </div>
+      </Hall>
 
       <div className="work">
         <div className="work-main">

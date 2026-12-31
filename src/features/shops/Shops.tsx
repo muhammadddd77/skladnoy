@@ -15,7 +15,7 @@ async function ShopList() {
   if (!data) return <div className="panel"><ErrorBox text={error} /></div>;
   if (data.length === 0) return <p className="panel text-gray">Магазинов пока нет. Добавьте первый, чтобы отправить туда товар.</p>;
 
-  return data.map((shop) => <ShopCard key={shop.id} shop={shop} cashiers={cashiers} />);
+  return data.map((shop, index) => <ShopCard key={shop.id} shop={shop} cashiers={cashiers} photo={index % 2 === 0 ? "shop-photo" : "shop-photo shop-photo-two"} />);
 }
 
 async function CashierList() {

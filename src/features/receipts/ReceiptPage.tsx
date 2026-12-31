@@ -3,31 +3,35 @@ import { ArrowLeftIcon, DownloadSimpleIcon, PlusIcon, TruckIcon } from "@phospho
 import Link from "next/link";
 import { showDate, showMoney, showQty } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
-import Glass from "../../shared/ui/Glass";
 import Loading from "../../shared/ui/Loading";
+import Hall from "../../shared/ui/Hall";
 import { getReceipt } from "./actions";
 import { countBatches } from "./countReceipt";
 import ReceiptBatches from "./ReceiptBatches";
 
+const back = <Link href="/receipts" className="link back"><ArrowLeftIcon />Приходы</Link>;
+
 async function ReceiptInfo({ id }: { id: string }) {
   const { data, error, code } = await getReceipt(id);
 
-  if (!data) return <div className="panel"><ErrorBox text={error} code={code} /></div>;
+  if (!data) return <>{back}<div className="panel"><ErrorBox text={error} code={code} /></div></>;
+
+  const quantity = countBatches(data.batches);
 
   return (
     <>
-      <section className="arrived">
-        <Glass>
-          <h1>Приход {data.number} зафиксирован, {showDate(data.date)}</h1>
-          <p className="arrived-qty">+{showQty(countBatches(data.batches))}</p>
-          <p>теперь на складе</p>
-        </Glass>
+      <Hall photo="pallet" quantity={quantity}>
+        {back}
+        <div>
+          <h1>+{showQty(quantity)} на складе</h1>
+          <p>Приход {data.number} зафиксирован, {showDate(data.date)}</p>
+        </div>
         <div className="page-buttons">
           <a href={"/receipts/" + id + "/pdf"} className="button-dark"><DownloadSimpleIcon />Скачать</a>
           <Link href="/receipts/new" className="button-dark"><PlusIcon />Новый приход</Link>
           <Link href="/transfer" className="button"><TruckIcon />Выход со склада</Link>
         </div>
-      </section>
+      </Hall>
 
       <div className="work">
         <ReceiptBatches batches={data.batches} />
@@ -47,9 +51,6 @@ async function ReceiptInfo({ id }: { id: string }) {
 
 export default function ReceiptPage({ id }: { id: string }) {
   return (
-    <>
-      <Link href="/receipts" className="link back"><ArrowLeftIcon />Приходы</Link>
-      <Suspense fallback={<div className="panel"><Loading /></div>}><ReceiptInfo id={id} /></Suspense>
-    </>
+    <Suspense fallback={<Hall photo="pallet">{back}<Loading /></Hall>}><ReceiptInfo id={id} /></Suspense>
   );
 }

@@ -1,18 +1,12 @@
-.admin-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 16px 20px;
-  padding: 72px 0 28px;
-}
-
 .admin-letter {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
   width: 72px;
   height: 72px;
   border-radius: 20px;
   background: var(--gloss);
+  color: #fff3e6;
   font-family: var(--font-title);
   font-size: 28px;
   font-weight: 500;
@@ -20,9 +14,9 @@
 }
 
 .admin-name {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .admin-link b {
@@ -36,18 +30,4 @@
 }
 .admin-link:hover {
   color: var(--color-sand);
-}
-
-@media (max-width: 767px) {
-  .admin-name {
-    flex-basis: 120px;
-  }
-
-  .admin-top {
-    padding: 24px 0;
-  }
-  .admin-top .button-dark {
-    justify-content: center;
-    width: 100%;
-  }
 }

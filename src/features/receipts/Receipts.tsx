@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { showDate, showMoney } from "../../shared/lib/format";
+import { getCurrentMonth, showDate, showMoney, showPercent } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
+import Hall from "../../shared/ui/Hall";
 import { getReceipts } from "./actions";
 
 async function ReceiptTable() {
@@ -31,7 +32,10 @@ async function ReceiptTable() {
             <td data-label="Дата" className="words">{showDate(receipt.date)}</td>
             <td data-label="Товаров">{receipt.itemsCount}</td>
             <td data-label="Закупка">{showMoney(receipt.purchaseTotal)}</td>
-            <td data-label="Расходы">{showMoney(receipt.expenseTotal)}</td>
+            <td data-label="Расходы">
+              {showMoney(receipt.expenseTotal)}
+              {receipt.expenseTotal / receipt.purchaseTotal > 0.001 && <span className="road">+{showPercent(receipt.expenseTotal / receipt.purchaseTotal)} к цене</span>}
+            </td>
             <td data-label="Себестоимость" className="font-medium">{showMoney(receipt.total)}</td>
           </tr>
         ))}
@@ -40,13 +44,34 @@ async function ReceiptTable() {
   );
 }
 
+async function ReceiptFacts() {
+  const { data } = await getReceipts();
+
+  if (!data) return;
+
+  const now = data.filter((receipt) => receipt.date.startsWith(getCurrentMonth()));
+  const total = now.reduce((sum, receipt) => sum + receipt.total, 0);
+
+  return (
+    <dl className="hall-facts">
+      <div><dt>Приходов в этом месяце</dt><dd>{now.length}</dd></div>
+      <div><dt>Товара на сумму</dt><dd>{showMoney(total)}</dd></div>
+    </dl>
+  );
+}
+
 export default function Receipts() {
   return (
     <>
-      <div className="page-top">
-        <h1 className="title">Приходы</h1>
-        <Link href="/receipts/new" className="button"><PlusIcon />Приход</Link>
-      </div>
+      <Hall photo="dock">
+        <div className="hall-bottom">
+          <div>
+            <h1>Приходы</h1>
+            <Suspense><ReceiptFacts /></Suspense>
+          </div>
+          <Link href="/receipts/new" className="button"><PlusIcon />Приход</Link>
+        </div>
+      </Hall>
 
       <section className="panel">
         <Suspense fallback={<Loading />}><ReceiptTable /></Suspense>

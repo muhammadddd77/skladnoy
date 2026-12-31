@@ -5,6 +5,7 @@ import type { User } from "../../shared/api/types";
 import { getCurrentMonth } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
+import Hall from "../../shared/ui/Hall";
 import { ExitButton } from "../auth";
 import { getDashboard } from "../dashboard";
 
@@ -30,14 +31,18 @@ async function Tasks() {
 export default function Admin({ user }: { user: User | null }) {
   return (
     <>
-      <section className="admin-top">
-        <span className="admin-letter" aria-hidden="true">{user?.name[0].toUpperCase()}</span>
-        <div className="admin-name">
-          <h1 className="title">{user?.name}</h1>
-          <p>Владелец склада</p>
+      <Hall photo="low">
+        <div className="hall-bottom">
+          <div className="admin-name">
+            <span className="admin-letter" aria-hidden="true">{user?.name[0].toUpperCase()}</span>
+            <div>
+              <h1>{user?.name}</h1>
+              <p>Владелец склада</p>
+            </div>
+          </div>
+          <ExitButton className="button-dark"><SignOutIcon />Выйти</ExitButton>
         </div>
-        <ExitButton className="button-dark"><SignOutIcon />Выйти</ExitButton>
-      </section>
+      </Hall>
 
       <div className="product-top">
         <section className="panel">

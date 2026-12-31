@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Product } from "../../shared/api/types";
 import { showMoney, showQty } from "../../shared/lib/format";
 import ProductName from "./ProductName";
-
-const few = 20;
+import ProductStock from "./ProductStock";
 
 type Props = {
   products: Product[];
@@ -27,11 +26,7 @@ export default function ProductTable({ products, newId }: Props) {
         {products.map((product) => (
           <tr key={product.id} className={product.id === newId ? "new" : ""}>
             <td><ProductName product={product}><Link href={"/products/" + product.id} className="product-link">{product.name}</Link></ProductName></td>
-            <td data-label="На складе">
-              {showQty(product.warehouseQty)}
-              {product.warehouseQty === 0 && <span className="nothing">нет</span>}
-              {product.warehouseQty > 0 && product.warehouseQty < few && <span className="few">мало</span>}
-            </td>
+            <td data-label="На складе"><ProductStock quantity={product.warehouseQty} /></td>
             <td data-label="В магазине">{showQty(product.shopsQty)}</td>
             <td data-label="Реальная цена">{product.lastUnitCost ? showMoney(product.lastUnitCost) : "—"}</td>
             <td data-label="Для оптовика">{showMoney(product.wholesalePrice)}</td>

@@ -1,5 +1,5 @@
-import Soon from "../../../shared/ui/Soon";
+import { Returns } from "../../../features/returns";
 
 export default function Page() {
-  return <Soon title="Возвраты" />;
+  return <Returns />;
 }

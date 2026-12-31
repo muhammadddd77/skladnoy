@@ -1,4 +1,3 @@
-import { StorefrontIcon } from "@phosphor-icons/react/ssr";
 import type { Cashier, Shop } from "../../shared/api/types";
 import { showMoney, showQty } from "../../shared/lib/format";
 import ShopButton from "./ShopButton";
@@ -6,19 +5,20 @@ import ShopButton from "./ShopButton";
 type Props = {
   shop: Shop;
   cashiers?: Cashier[];
+  photo: string;
 };
 
-export default function ShopCard({ shop, cashiers }: Props) {
+export default function ShopCard({ shop, cashiers, photo }: Props) {
   const active = cashiers?.filter((cashier) => cashier.shop.id === shop.id && cashier.isActive);
   const names = active?.map((cashier) => cashier.name).join(", ");
 
   return (
-    <section className="panel">
+    <section className="panel shop">
+      <div className={photo} aria-hidden="true" />
       <div className="shop-top">
-        <span className="product-letter" aria-hidden="true"><StorefrontIcon /></span>
         <div>
           <h2>{shop.name}</h2>
-          <p className="text-sm text-gray">{shop.address || "Адрес не указан"}</p>
+          <p>{shop.address || "Адрес не указан"}</p>
         </div>
         <ShopButton shop={shop} className="button-dark">Изменить</ShopButton>
       </div>

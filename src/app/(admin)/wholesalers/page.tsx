@@ -1,5 +1,8 @@
-import Soon from "../../../shared/ui/Soon";
+import { Wholesalers } from "../../../features/wholesalers";
 
-export default function Page() {
-  return <Soon title="Оптовики и долги" />;
+type Props = { searchParams: Promise<{ search?: string }> };
+
+export default async function Page({ searchParams }: Props) {
+  const { search } = await searchParams;
+  return <Wholesalers search={search || ""} />;
 }

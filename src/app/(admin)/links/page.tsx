@@ -1,5 +1,8 @@
-import Soon from "../../../shared/ui/Soon";
+import { Links } from "../../../features/links";
 
-export default function Page() {
-  return <Soon title="Ссылки на заказ" />;
+type Props = { searchParams: Promise<{ new?: string; wholesaler?: string }> };
+
+export default async function Page({ searchParams }: Props) {
+  const { new: isNew, wholesaler } = await searchParams;
+  return <Links isNew={Boolean(isNew)} forWhom={wholesaler || ""} />;
 }

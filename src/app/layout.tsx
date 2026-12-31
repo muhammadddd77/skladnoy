@@ -5,14 +5,15 @@ import Toast from "../shared/ui/Toast";
 import "./index.css";
 import "../shared/ui/ui.css";
 import "../shared/ui/list.css";
+import "../shared/ui/hall.css";
 import "../shared/layout/menu.css";
 import "../features/auth/auth.css";
 import "../features/dashboard/dashboard.css";
-import "../features/transfer/transfer.css";
 import "../features/products/products.css";
 import "../features/admin/admin.css";
 import "../features/receipts/receipts.css";
 import "../features/shops/shops.css";
+import "../features/transfer/transfer.css";
 import "../features/theme/theme.css";
 
 export const metadata: Metadata = { title: "Склад и продажи", icons: "/favicon.svg" };

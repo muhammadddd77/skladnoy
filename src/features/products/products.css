@@ -18,18 +18,82 @@
   font-weight: 600;
 }
 
-.product-title {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+.product-search .search {
+  flex: 1 1 260px;
+  margin: 0;
 }
-.product-title .product-letter {
-  width: 56px;
-  height: 56px;
-  border-radius: 14px;
-  font-size: 22px;
+
+.rack {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  min-height: 356px;
+  margin-bottom: 20px;
+  overflow: hidden;
+  border-radius: 18px;
+  color: #f4ede4;
+  box-shadow: var(--panel-shadow);
+}
+.rack::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("../../3d/rack.webp") 0 0 / 25% auto;
+  filter: var(--rack-light);
+}
+.rack .boxes {
+  filter: var(--rack-light);
+}
+.rack .loading {
+  grid-column: 1 / -1;
+  align-self: center;
+  color: #f4ede4;
+}
+
+:root {
+  --rack-light: brightness(1);
+}
+[data-theme="light"] {
+  --rack-light: brightness(1.45);
+}
+
+.rack-place {
+  position: relative;
+  aspect-ratio: 624 / 768;
+  transition: 0.3s;
+}
+.rack-place:hover {
+  backdrop-filter: brightness(1.35);
+}
+.rack-place:hover .boxes {
+  filter: var(--rack-light) brightness(1.25);
+}
+.rack-place:focus-visible {
+  outline-offset: -4px;
+}
+
+.rack-text {
+  position: absolute;
+  inset: auto 10% 2.5%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.rack-text b {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rack-text span {
+  color: #ffd9a8;
+  white-space: nowrap;
 }
 
 .product-now {
@@ -155,9 +219,19 @@
     justify-content: stretch;
   }
 
-  .product-title .button-dark {
-    flex: 1;
-    justify-content: center;
+  .rack {
+    grid-template-columns: 1fr 1fr;
+  }
+  .rack::before {
+    background-size: 50% auto;
+  }
+  .rack-text {
+    display: block;
+    font-size: 13px;
+    line-height: 17px;
+  }
+  .rack-text b {
+    display: block;
   }
 
   .product-top {
