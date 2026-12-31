@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { send } from "../../shared/api/send";
 import type { Product } from "../../shared/api/types";
-import { getPlus } from "../../shared/lib/numbers";
 import { getToday, showMoney, showPercent, showQty } from "../../shared/lib/format";
 import { noConnection } from "../../shared/lib/noConnection";
 import { useToastStore } from "../../shared/lib/toastStore";
@@ -36,8 +35,7 @@ export default function NewReceipt() {
   const { append, remove } = useFieldArray({ control, name: "items" });
   const items = useWatch({ control, name: "items" });
   const expenses = useWatch({ control, name: "expenses" });
-  const { purchase, expense, share, total } = countReceipt(items, expenses);
-  const quantity = items.reduce((sum, item) => sum + getPlus(item.quantity), 0);
+  const { quantity, purchase, expense, share, total } = countReceipt(items, expenses);
 
   function addProduct(product: Product) {
     append({ productId: product.id, name: product.name, warehouseQty: product.warehouseQty, quantity: "", purchasePrice: "" });

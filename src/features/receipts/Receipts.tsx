@@ -28,15 +28,16 @@ async function ReceiptTable() {
       <tbody>
         {data.map((receipt) => (
           <tr key={receipt.id}>
-            <td><Link href={"/receipts/" + receipt.id} className="product-link">{receipt.number}</Link></td>
-            <td data-label="Дата" className="words">{showDate(receipt.date)}</td>
-            <td data-label="Товаров">{receipt.itemsCount}</td>
-            <td data-label="Закупка">{showMoney(receipt.purchaseTotal)}</td>
-            <td data-label="Расходы">
+            <td className="left max-md:!col-span-1"><Link href={"/receipts/" + receipt.id} className="product-link">{receipt.number}</Link></td>
+            <td className="words max-md:order-2 max-md:text-sm max-md:text-gray">{showDate(receipt.date)}</td>
+            <td className="max-md:hidden">{receipt.itemsCount}</td>
+            <td className="max-md:hidden">{showMoney(receipt.purchaseTotal)}</td>
+            <td className="max-md:order-3 max-md:!text-right max-md:text-sm max-md:text-gray">
+              <span className="md:hidden">Расходы </span>
               {showMoney(receipt.expenseTotal)}
-              {receipt.expenseTotal / receipt.purchaseTotal > 0.001 && <span className="road">+{showPercent(receipt.expenseTotal / receipt.purchaseTotal)} к цене</span>}
+              {receipt.expenseTotal / receipt.purchaseTotal > 0.001 && <span className="road max-md:!hidden">+{showPercent(receipt.expenseTotal / receipt.purchaseTotal)} к цене</span>}
             </td>
-            <td data-label="Себестоимость" className="font-medium">{showMoney(receipt.total)}</td>
+            <td className="font-medium max-md:order-1 max-md:!text-right">{showMoney(receipt.total)}</td>
           </tr>
         ))}
       </tbody>

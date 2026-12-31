@@ -5,7 +5,7 @@
 
 .auth {
   --width: 440px;
-  --height: 440px;
+  --height: 484px;
   --zoom: 1.06;
   --x: 0;
   --y: 0;
@@ -29,6 +29,20 @@
   translate: -50% -50%;
   filter: var(--photo-light);
   animation: camera 5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.scene::after {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 63% 58%, transparent 6%, rgb(7 10 14 / 0.55) 24%, rgb(7 10 14 / 0.94) 62%);
+  opacity: 0;
+  transition: opacity 1.4s;
+  content: "";
+}
+.auth:has(input:placeholder-shown) .scene::after {
+  opacity: 0.45;
+}
+.auth-login:not(:has(input:not(:placeholder-shown))) .scene::after {
+  opacity: 0.85;
 }
 
 .scene-back,
@@ -97,11 +111,16 @@
   flex-direction: column;
 }
 .auth-form .title {
-  font-size: 28px;
+  font-size: 34px;
+  line-height: 44px;
 }
 .auth-form .button {
-  height: 44px;
-  font-size: 15px;
+  height: 48px;
+  font-size: 16px;
+}
+.auth-hint {
+  margin: 4px 0 22px;
+  color: var(--color-gray);
 }
 
 .letters {
@@ -153,11 +172,72 @@
   color: transparent;
 }
 
-.curtain {
+.flight {
   position: fixed;
   inset: 0;
-  background: var(--color-bg);
-  animation: leave 0.3s 2.4s both;
+  z-index: 10;
+  overflow: hidden;
+  visibility: hidden;
+}
+.flight-ADMIN,
+.flight-CASHIER {
+  visibility: visible;
+  cursor: pointer;
+  animation:
+    flight-start 0.35s 2.2s both,
+    flight-end 0.1s 4s;
+}
+.flight-CASHIER {
+  --color-bg: #dcc7ab;
+  animation-delay: 2.2s, 5.6s;
+}
+.flight video {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100vw, 160vh);
+  max-width: none;
+  aspect-ratio: 1.6;
+  object-fit: cover;
+  translate: -50% -50%;
+}
+.flight-light {
+  position: absolute;
+  inset: 0;
+  background: #dcc7ab;
+  opacity: 0;
+}
+.flight-ADMIN .flight-light {
+  animation: flight-light 0.7s 3.4s both;
+}
+.flight-CASHIER .flight-light {
+  animation: flight-light 0.4s 3.4s both;
+}
+
+.flight-shop {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 24px 12vh;
+  background:
+    linear-gradient(transparent 30%, rgb(7 10 14 / 0.9)),
+    url("../../3d/shop1.webp") center / cover;
+  color: #fff3e6;
+  text-align: center;
+  animation: flight-shop 1.8s 3.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.flight-shop h2 {
+  font-family: var(--font-title);
+  font-size: clamp(30px, 5vw, 60px);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.flight-shop p {
+  margin-top: 8px;
+  font-size: 18px;
 }
 
 .success {
@@ -317,9 +397,35 @@
   }
 }
 
-@keyframes leave {
+@keyframes flight-start {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes flight-end {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes flight-light {
+  60% {
+    background: #dcc7ab;
+    opacity: 1;
+  }
+  100% {
+    background: var(--color-bg);
+    opacity: 1;
+  }
+}
+@keyframes flight-shop {
+  from {
+    opacity: 0;
+    scale: 1.35;
+  }
+  35% {
+    opacity: 1;
   }
 }
 
@@ -378,9 +484,15 @@
     transition: none;
   }
 
-  .curtain {
+  .flight-ADMIN,
+  .flight-CASHIER {
     animation-duration: 0.01s;
-    animation-delay: 1.2s;
+    animation-delay: 1.2s, 1.3s;
+  }
+  .flight video,
+  .flight-light,
+  .flight-shop {
+    display: none;
   }
 
   .letters,

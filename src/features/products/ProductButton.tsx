@@ -8,16 +8,13 @@ import ProductForm from "./ProductForm";
 
 type Props = {
   product?: ProductDetails;
+  photo?: string;
   children: ReactNode;
 };
 
-export default function ProductButton({ product, children }: Props) {
+export default function ProductButton({ product, photo, children }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
-
-  function closeForm() {
-    setOpen(false);
-  }
 
   function finish(saved: Product) {
     setOpen(false);
@@ -27,7 +24,7 @@ export default function ProductButton({ product, children }: Props) {
   return (
     <>
       <button onClick={() => setOpen(true)} className="button-dark">{children}</button>
-      {open && <ProductForm product={product} onClose={closeForm} onSave={finish} />}
+      {open && <ProductForm product={product} photo={photo} onClose={() => setOpen(false)} onSave={finish} />}
     </>
   );
 }

@@ -6,3 +6,7 @@ export function getPlus(text: string) {
   const number = getNumber(text);
   return number > 0 ? number : 0;
 }
+
+export function writePrice(price: number) {
+  return price.toFixed(2).replace(".", ",");
+}

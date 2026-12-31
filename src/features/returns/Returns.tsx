@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { showMoney } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
+import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
 import { getReturns } from "./actions";
 import NewReturns from "./NewReturns";
@@ -48,15 +49,14 @@ async function ReturnList() {
 export default function Returns() {
   return (
     <>
-      <section className="hall">
-        <div className="hall-photo" aria-hidden="true"><div className="hall-stage bg-[url(../3d/return.webp)]" /></div>
+      <Hall photo="return">
         <div className="hall-bottom">
           <div>
             <h1>Возвраты</h1>
             <Suspense><ReturnFacts /></Suspense>
           </div>
         </div>
-      </section>
+      </Hall>
 
       <Suspense fallback={<div className="panel"><Loading /></div>}><ReturnList /></Suspense>
     </>

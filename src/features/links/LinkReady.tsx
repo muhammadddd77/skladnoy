@@ -3,8 +3,13 @@ import type { OrderLink } from "../../shared/api/types";
 import { MailButton } from "../mail";
 import CopyButton from "./CopyButton";
 
-export default function LinkReady({ link }: { link: OrderLink }) {
-  const address = window.location.origin + "/z/" + link.token;
+type Props = {
+  link: OrderLink;
+  site: string;
+};
+
+export default function LinkReady({ link, site }: Props) {
+  const address = site + "/z/" + link.token;
   const hello = link.wholesaler ? "Здравствуйте, " + link.wholesaler.name + "!" : "Здравствуйте!";
 
   return (

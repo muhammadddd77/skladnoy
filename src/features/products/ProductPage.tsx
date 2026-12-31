@@ -1,16 +1,19 @@
 import { Suspense } from "react";
 import { ArrowLeftIcon, PencilSimpleIcon } from "@phosphor-icons/react/ssr";
+import Image from "next/image";
 import Link from "next/link";
 import { showQty } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import { getProduct } from "./actions";
+import { getPhoto } from "./photo";
 import ProductBatches from "./ProductBatches";
 import ProductButton from "./ProductButton";
 import ProductMovements from "./ProductMovements";
 import ProductPlaces from "./ProductPlaces";
 import ProductPrices from "./ProductPrices";
+import ProductQr from "./ProductQr";
 
 const back = <Link href="/products" className="link back"><ArrowLeftIcon />Товары</Link>;
 
@@ -24,27 +27,32 @@ async function ProductInfo({ id, pages }: Props) {
 
   if (!data) return <>{back}<div className="panel"><ErrorBox text={error} code={code} /></div></>;
 
+  const photo = await getPhoto(id);
   const arrived = data.batches.reduce((sum, batch) => sum + batch.quantity, 0);
 
   return (
     <div className="flex flex-col gap-5">
       <Hall photo="pallet" quantity={data.warehouseQty}>
         {back}
-        <div>
-          <h1>{data.name}</h1>
-          <p>{data.code}{data.color && ", " + data.color}</p>
+        <div className="flex items-end gap-5">
+          {photo && <Image src={photo} alt="" width={128} height={128} unoptimized className="size-32 shrink-0 rounded-2xl border border-(--line-strong) object-cover max-md:size-20" />}
+          <div>
+            <h1>{data.name}</h1>
+            <p>{data.code}{data.color && ", " + data.color}</p>
+          </div>
         </div>
         <dl className="hall-facts">
           <div><dt>На складе</dt><dd>{showQty(data.warehouseQty)}</dd></div>
           <div><dt>Всего приехало</dt><dd>{showQty(arrived)}</dd></div>
         </dl>
-        <div className="page-buttons"><ProductButton product={data}><PencilSimpleIcon />Изменить</ProductButton></div>
+        <div className="page-buttons"><ProductButton product={data} photo={photo}><PencilSimpleIcon />Изменить</ProductButton></div>
       </Hall>
 
       <div className="product-top">
         <ProductPlaces product={data} />
         <ProductPrices product={data} />
       </div>
+      <ProductQr product={data} />
       <ProductBatches batches={data.batches} />
       <ProductMovements id={id} pages={pages} />
     </div>

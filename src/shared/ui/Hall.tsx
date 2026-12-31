@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import Boxes from "./Boxes";
 
 type Props = {
-  photo: "dock" | "pallet" | "orders" | "road" | "high" | "low";
+  photo: "dock" | "pallet" | "orders" | "road" | "high" | "low" | "batch" | "return" | "link";
   quantity?: number;
   children: ReactNode;
 };

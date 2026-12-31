@@ -15,6 +15,9 @@ Font.registerHyphenationCallback((word) => word.match(/.{1,20}/g) || []);
 
 export const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: "Onest", fontSize: 10, color: "#14181c" },
+  labels: { flexDirection: "row", flexWrap: "wrap", alignContent: "flex-start", padding: 24, fontFamily: "Onest", fontSize: 9, color: "#14181c" },
+  label: { flexDirection: "row", alignItems: "center", gap: 4, width: "33.33%", height: 99, paddingRight: 8, border: "0.5 dashed #b9c1c7" },
+  qr: { width: 84, height: 84 },
   top: { flexDirection: "row", justifyContent: "space-between", paddingBottom: 12, borderBottom: "2 solid #cf8a35" },
   title: { marginTop: 24, marginBottom: 16, fontSize: 20, fontWeight: 600 },
   head: { flexDirection: "row", gap: 10, paddingBottom: 6, borderBottom: "1 solid #14181c", color: "#5b6670" },

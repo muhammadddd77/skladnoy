@@ -1,4 +1,4 @@
-import type { Payment, Shipment } from "../../shared/api/types";
+import type { Payment, Shipment } from "../api/types";
 
 export function getHistory(shipments: Shipment[], payments: Payment[], debt: number) {
   const rows = [

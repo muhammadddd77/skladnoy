@@ -15,14 +15,7 @@ const back = <Link href="/shipments" className="link back"><ArrowLeftIcon />На
 async function ShipmentInfo({ id }: { id: string }) {
   const { data, error, code } = await getShipment(id);
 
-  if (!data) {
-    return (
-      <>
-        <div className="page-top">{back}</div>
-        <div className="panel"><ErrorBox text={error} code={code} /></div>
-      </>
-    );
-  }
+  if (!data) return <><div className="page-top">{back}</div><div className="panel"><ErrorBox text={error} code={code} /></div></>;
 
   const { data: wholesalers } = await getWholesalers();
   const wholesaler = wholesalers?.find((item) => item.id === data.recipient.id);
@@ -34,7 +27,7 @@ async function ShipmentInfo({ id }: { id: string }) {
           {back}
           <div className="page-buttons">
             <a href={"/shipments/" + id + "/pdf"} className="button-dark"><DownloadSimpleIcon />Скачать</a>
-            <MailButton subject={"Накладная " + data.number} text={getMailText(data)} className="button" shipmentId={id} />
+            <MailButton subject={"Накладная " + data.number} text={getMailText(data)} className="button" file={{ shipmentId: id }} />
           </div>
         </div>
       </Hall>
@@ -44,15 +37,8 @@ async function ShipmentInfo({ id }: { id: string }) {
   );
 }
 
-function ShipmentLoading() {
-  return (
-    <Hall photo="road">
-      {back}
-      <Loading />
-    </Hall>
-  );
-}
-
 export default function ShipmentPage({ id }: { id: string }) {
-  return <Suspense fallback={<ShipmentLoading />}><ShipmentInfo id={id} /></Suspense>;
+  return (
+    <Suspense fallback={<Hall photo="road">{back}<Loading /></Hall>}><ShipmentInfo id={id} /></Suspense>
+  );
 }

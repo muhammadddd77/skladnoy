@@ -2,22 +2,34 @@
 
 Где лежит каждый файл и зачем он нужен. Что делать и в каком порядке, написано в `TZ.md`, раздел 2.
 
-- **Сейчас:** вход, главная и товары готовы. Файлов со словом «потом» ещё нет, добавим их по шагам из `TZ.md`.
-- **Проект на Next.js 16.** До этого был Vite, копия лежит в `Desktop/internet-magazin-vite-kopiya`.
-- **Дизайн:** «Ангар», картинка `design/glavnaya.png`. Цвета и шрифт в `TZ.md`, раздел 3.
+- **Сейчас готово:** вход, главная, товары, приход, выход со склада, накладные, магазины и кассиры, оптовики, заказы, страница админа. Файлов со словом «потом» ещё нет, добавим их по шагам из `TZ.md`.
+- **Проект на Next.js 16.** Пять главных вещей: cookies, React Hook Form, Zod, Server Actions и `proxy.ts`. До этого был Vite, копия лежит в `Desktop/internet-magazin-vite-kopiya`.
 - **Код:** как в `home-work2-for-react/react2`, просто и без лишнего.
-- **Backend не трогаем.** Нет нужного запроса: останавливаемся и говорим об этом.
+- **Дизайн:** «Ангар». Цвета и шрифт в `TZ.md`, раздел 3.
+- **Backend** лежит отдельно, в `Desktop/sklad-backend`, и работает только на этом компьютере. Не хватает запроса: дописываем его там, чтобы он был виден в Swagger, и говорим об этом.
 
 ## 1. Как всё связано
 
+**Открыл страницу:**
+
 ```
-Браузер                         Наш сервер Next.js                 Backend
-Products.tsx  →  getProducts()  →  actions.ts  →  request.ts   →   GET /products
-показывает    ←  отдаёт данные  ←              ←  берёт токен   ←   отвечает
-                                                 из cookie
+Браузер  →  proxy.ts           →  Shops.tsx  →  actions.ts   →  backend
+            вошёл? роль?          страница      getShops()      GET /shops
+            токен свежий?
 ```
 
-Страница не знает адрес сервера и токен. `actions.ts` не знает, как выглядит страница. Поэтому ошибку легко найти: не так выглядит, значит смотрим страницу, не те данные, значит смотрим `actions.ts`.
+**Нажал «Сохранить»:**
+
+```
+ShopForm.tsx  →  send(postShop(form))  →  actions.ts   →  backend
+форма                                     postShop()      POST /shops
+```
+
+Страница не знает адрес сервера и токен. `actions.ts` не знает, как выглядит страница. Поэтому ошибку легко найти:
+
+- не так выглядит: смотрим страницу и её файл `.css`;
+- не те данные: смотрим `actions.ts`;
+- не пускает или выкидывает на вход: смотрим `proxy.ts`.
 
 Своего backend внутри проекта нет. Server Actions только передают запрос в `sklad-backend`.
 
@@ -25,9 +37,9 @@ Products.tsx  →  getProducts()  →  actions.ts  →  request.ts   →   GET /
 
 ```
 src/
-  proxy.ts       кто вошёл и куда ему можно
+  proxy.ts       кто вошёл, куда ему можно, свежий ли токен
   3d/            3D-картинки
-  app/           адреса страниц, цвета и шрифт
+  app/           адреса страниц и цвета
   shared/        общее: нужно многим страницам
   features/      сам проект: одна тема, одна папка
 ```
@@ -40,380 +52,426 @@ src/
 
 Папки `app`, `shared` и `features` требует ТЗ преподавателя.
 
+**Где лежит внешний вид?** Файл `.css` стоит рядом со своей страницей: `features/shops/shops.css`. Цвета и `panel`, `title` в `app/index.css`, кнопки, поля и окна в `shared/ui/ui.css`, таблицы в `shared/ui/list.css`. Все файлы `.css` подключены в `app/layout.tsx`. У `orders`, `shipments`, `wholesalers`, `links`, `returns` и `batches` своего `.css` нет: их вид написан классами Tailwind прямо в `.tsx`.
+
 ## 3. Карта всех файлов
 
 ### `3d`
 
-| Файл              | Что это                                           |
-| ----------------- | ------------------------------------------------- |
-| `hangar.webp`     | Фон графика на вкладке «Год»                      |
-| `auth-back.webp`  | Вход на ноутбуке: стеллажи сзади                  |
-| `auth-front.webp` | Вход на ноутбуке: коробки спереди, фон прозрачный |
-| `auth-phone.webp` | Вход на телефоне                                  |
-| `cart.webp`       | Тележка с коробками: сообщение, 404 и загрузка    |
-| `rolik.mp4`       | Ролик в сообщении: тележка везёт коробки на склад   |
-| `rolik.webp`      | Кадр ролика, если в компьютере выключена анимация   |
+| Файл                          | Что это                                                         |
+| ----------------------------- | --------------------------------------------------------------- |
+| `auth-back.webp`              | Стеллажи: вход, фон админки, главная и 404                      |
+| `auth-front.webp`             | Вход на ноутбуке: коробки спереди, фон прозрачный               |
+| `auth-phone.webp`             | Вход на телефоне                                                |
+| `rack.webp`                   | Товары: одно место на стеллаже                                  |
+| `rack-boxes.webp`             | 12 коробок для стеллажа, все в одной картинке                   |
+| `pallet.webp`                 | Товар, новый и готовый приход: поддон на складе                 |
+| `pallet-boxes.webp`           | 16 коробок для поддона, все в одной картинке                    |
+| `dock.webp`                   | Приходы: ворота склада                                          |
+| `orders.webp`                 | Заказы: коробки ждут отправки                                   |
+| `road.webp`                   | Накладные: проход, по которому уезжает товар                    |
+| `high.webp`, `low.webp`       | Оптовики и страница админа: проход сверху и снизу               |
+| `shop1.webp`, `shop2.webp`    | Магазины: полки с посудой                                       |
+| `cart.webp`                   | Тележка с коробками: сообщение, 404 и загрузка                  |
+| `sun.webp`, `black-hole.webp` | Солнце и чёрная дыра в кнопке темы. Файлы `-still` без движения |
+| `polet.mp4`                   | Пролёт через склад после входа                                  |
+| `rolik.mp4`                   | Ролик в сообщении: тележка везёт коробки на склад               |
+| `rolik.webp`                  | Кадр ролика, если в компьютере выключена анимация               |
 
 Сюда же потом лягут остальные 3D-картинки. Только реалистичные, как фото. Требования в `TZ.md`, раздел 3.
 
 ### `app`
 
-Одна папка это один адрес. В `page.tsx` только одна строка: какую страницу из `features` показать.
+Одна папка это один адрес. В `page.tsx` почти ничего нет: только какую страницу из `features` показать.
 
-| Файл            | Что делает                                  |
-| --------------- | ------------------------------------------- |
-| `layout.tsx`    | Шрифты, тема, общий вид для всех            |
-| `Providers.tsx` | Подключает TanStack Query                   |
-| `cookies.ts`    | Читает из cookies пользователя и тему       |
-| `index.css`     | Цвета и классы: `panel`, `title`, `button`  |
-| `not-found.css` | Вид страницы 404                            |
-| `not-found.tsx` | Страница 404                                |
-| `(auth)/`       | `login` и `forbidden`, общий вид со складом |
-| `(admin)/`      | Все страницы админа с меню слева            |
-| `pos/`          | Страницы кассира                            |
-| `z/[token]/`    | Страница оптовика, добавим на шаге 13       |
+| Файл                             | Что делает                                                            |
+| -------------------------------- | --------------------------------------------------------------------- |
+| `layout.tsx`                     | Шрифты, тема, все файлы `.css` и сообщение после сохранения           |
+| `index.css`                      | Цвета и то, что есть на каждой странице: `title`, `panel`, `page-top` |
+| `not-found.tsx`, `not-found.css` | Страница 404                                                          |
+| `(auth)/`                        | `login` и `forbidden`, общий вид со складом                           |
+| `(admin)/`                       | Все страницы админа с меню слева                                      |
+| `pos/`                           | Страница кассира                                                      |
+| `z/[token]/`                     | Потом. Страница оптовика                                              |
 
-Папка в скобках `( )` в адрес не попадает: `(admin)/products` это `/products`. Папка `[id]` это любой номер: `/products/15`.
-
-Рядом с `app` лежит `src/proxy.ts`. Он работает до открытия страницы: не вошёл, значит `/login`, чужая роль, значит `/forbidden`.
+Папка в скобках `( )` в адрес не попадает: `(admin)/products` это `/products`. Папка `[id]` это любой номер: `/products/15`. Файл `pdf/route.tsx` отдаёт PDF: `/receipts/15/pdf`.
 
 ### `shared`
 
-| Файл                     | Что делает                                                            |
-| ------------------------ | --------------------------------------------------------------------- |
-| `api/request.ts`         | Запрос в backend: токен из cookie, refresh, ошибки                    |
-| `api/getData.ts`         | Для `useQuery`: отдаёт данные или показывает ошибку                   |
-| `api/types.ts`           | Все типы данных. Копируем из ТЗ преподавателя, раздел 5               |
-| `api/queryKeys.ts`       | Имена данных для `useQuery`, чтобы не ошибиться в слове               |
-| `lib/format.ts`          | Деньги `1 006,00 $`, количество `40 шт`, дата `31.10.2026`            |
-| `lib/errors.ts`          | Текст ошибки для человека                                             |
-| `lib/userStore.ts`       | Кто вошёл (Zustand)                                                   |
-| `ui/Button.tsx`          | Кнопка                                                                |
-| `ui/Input.tsx`           | Поле с подписью и ошибкой                                             |
-| `ui/Modal.tsx`           | Окно поверх страницы                                                  |
-| `ui/Search.tsx`          | Поле поиска, хранит текст в адресе страницы                           |
-| `ui/Confirm.tsx`         | Потом. Окно с вопросом «Точно отменить заказ?»                               |
-| `ui/Badge.tsx`           | Потом. Статус: «Новый», «Отправлен», «Долга нет»                             |
-| `ui/Loading.tsx`         | Тележка едет, пока данные грузятся                                    |
-| `ui/ErrorBox.tsx`        | Текст ошибки и «Повторить»                                            |
-| `ui/Toast.tsx`           | Сообщение после сохранения. Вид в `toast.css`                         |
-| `lib/toastStore.ts`      | `showToast(title, text)` показывает сообщение                     |
-| `layout/AdminLayout.tsx` | Меню админа слева                                                     |
-| `layout/MenuLink.tsx`    | Один пункт меню, сам знает, выбран ли он                              |
-| `layout/PosLayout.tsx`   | Потом. Шапка кассира                                                         |
+| Файл | Что делает |
+| --- | --- |
+| `api/api.ts` | `api`: axios с адресом backend и токеном. `getPages`: несколько частей длинного списка. `getAll`: весь список |
+| `api/getError.ts` | Ошибка backend в простой текст. 401 ведёт на `/logout`, 403 на `/forbidden` |
+| `api/send.ts` | Зовёт Server Action из формы или кнопки. Нет сети: вернёт «Нет связи с сервером» |
+| `api/cookieSettings.ts` | Настройки cookies: `httpOnly` и сколько они живут |
+| `api/types.ts` | Все типы данных. Копируем из ТЗ преподавателя, раздел 5 |
+| `lib/format.ts` | Деньги `1 006,00 $`, количество `40 шт`, дата `31.10.2026` |
+| `lib/numbers.ts` | Текст из поля в число: `6,40` и `6.40` |
+| `lib/noConnection.ts` | Текст «Нет связи с сервером» |
+| `lib/phone.ts` | Телефон: проверка номера и показ с пробелами |
+| `lib/getHistory.ts` | Накладные и оплаты оптовика подряд, долг после каждой строки |
+| `lib/toastStore.ts` | `showToast(title, text)` показывает сообщение (Zustand) |
+| `ui/Button.tsx` | Янтарная кнопка |
+| `ui/CancelButton.tsx` | «Отмена»: спросит, если что-то уже введено |
+| `ui/Input.tsx` | Поле с подписью и ошибкой |
+| `ui/PasswordInput.tsx` | Поле пароля с глазом |
+| `ui/TextArea.tsx` | Большое поле для текста |
+| `ui/Select.tsx` | Выбор из списка с подписью и ошибкой |
+| `ui/Cell.tsx` | Маленькое поле в строке таблицы и ошибка под ним |
+| `ui/Search.tsx` | Поле поиска, хранит текст в адресе страницы |
+| `ui/MoreButton.tsx` | «Загрузить ещё» |
+| `ui/Modal.tsx` | Окно поверх страницы |
+| `ui/Confirm.tsx` | Окно с вопросом: «Отключить кассира?» |
+| `ui/Badge.tsx` | Цветная метка: «Может войти», «Отключён» |
+| `ui/Loading.tsx` | Тележка едет, пока данные грузятся |
+| `ui/ErrorBox.tsx` | Текст ошибки и «Повторить» |
+| `ui/Glass.tsx` | Liquid Glass поверх фото: числа на главной |
+| `ui/Field.tsx` | Подпись, поле и ошибка. На нём стоят `Input`, `Select`, `TextArea` |
+| `ui/Hall.tsx` | Фото склада сверху страницы и текст на нём. Вид в `hall.css` |
+| `ui/Paper.tsx` | Белый лист: накладная и прайс |
+| `ui/Boxes.tsx` | Коробки падают на поддон или стеллаж, сколько их, говорит `count` |
+| `ui/Toast.tsx` | Сообщение после сохранения. Вид в `toast.css` |
+| `layout/AdminLayout.tsx` | Меню админа слева. Вид в `menu.css` |
+| `layout/MenuLink.tsx` | Один пункт меню, сам знает, выбран ли он |
+| `layout/PosLayout.tsx` | Шапка кассира, в ней вкладки `PosTabs.tsx` |
+| `layout/Refresh.tsx` | Обновляет числа, когда вернулись на вкладку сайта |
+| `lib/getQr.ts` | Рисует QR из кода товара, для страницы и для наклеек |
+| `lib/isInternet.ts` | Открыли сайт через адрес из интернета или нет |
 
 ### `features`
 
-В каждой папке есть два одинаковых файла: `actions.ts` (запросы этой темы) и `index.ts` (что можно брать другим папкам). Остальные файлы:
+Почти в каждой папке есть `actions.ts` (запросы этой темы), `index.ts` (что можно брать другим папкам) и часто файл `.css` с её видом. Где есть форма, там ещё `schema.ts`: правила полей. Остальные файлы:
 
-| Папка          | По-русски          | Файлы                                                                                                                                                                                                                                                                                                                                                                             |
-| -------------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `auth`         | Вход               | `AuthLayout.tsx` общий вид: 3D-склад и стекло, `Login.tsx` вход, `schema.ts` проверка форм, `FlyingLetters.tsx` буквы вылетают из поля, `LoginSuccess.tsx` галочка после входа админа, `Forbidden.tsx` нет доступа                                                                                                                                                                |
-| `theme`        | День и ночь        | `ThemeButton.tsx` кнопка, `ThemeIcon.tsx` значок, `theme.ts` запоминает выбор, `theme.css` анимация и цвета светлой темы                                                                                                                                                                                                                                                          |
-| `dashboard`    | Главная            | `Dashboard.tsx` страница. Её части: `Hero.tsx` заголовок, месяц и кнопки, `Numbers.tsx` числа и долг, `Money.tsx` сумма поднимается от нуля, `IncomeChart.tsx` график, `DayInfo.tsx` строка о выбранном дне, `Columns.tsx` его вид на 7 дней, 14 дней и год, `Trail.tsx` его вид на месяц, `NewOrders.tsx` новые заказы, `NewReturns.tsx` возвраты, `TopProducts.tsx` топ товаров |
-| `products`     | Товары             | `Products.tsx` список, `ProductTable.tsx` таблица, `ProductPage.tsx` один товар и его части: `ProductPlaces.tsx` где лежит, `ProductPrices.tsx` цены, `ProductBatches.tsx` партии, `ProductMovements.tsx` история, `ProductForm.tsx` окно товара, `ProductName.tsx` квадрат с буквой и название, `ProductNow.tsx` остатки и цены в окне «Изменить», `schema.ts` правила формы     |
-| `receipts`     | Приход             | Потом. `NewReceipt.tsx` новый приход. Его части: `ReceiptItems.tsx` товары, `ReceiptExpenses.tsx` расходы. `countReceipt.ts` расчёт, `ReceiptPage.tsx` готовый приход                                                                                                                                                                                                                    |
-| `transfer`     | Выход со склада    | Потом. `Transfer.tsx` отправить товар в магазин, `TransferItems.tsx` таблица товаров                                                                                                                                                                                                                                                                                                                                          |
-| `shipments`    | Накладные          | Потом. `ShipmentPage.tsx` одна накладная, `Shipments.tsx` список (бонус)                                                                                                                                                                                                                                                                                                                 |
-| `shops`        | Магазины и кассиры | Потом. `Shops.tsx` страница, `ShopForm.tsx` окно магазина, `Cashiers.tsx` таблица кассиров, `CashierForm.tsx` окно кассира, `schema.ts` правила форм                                                                                                                                                                                                                                                                                                |
-| `orders`       | Заказы             | Потом. `Orders.tsx` список, `OrderPage.tsx` один заказ, `OrderBadge.tsx` статус заказа                                                                                                                                                                                                                                                                                                                                   |
-| `wholesalers`  | Оптовики и долги   | Потом. `Wholesalers.tsx` список, `WholesalerPage.tsx` один оптовик, `WholesalerForm.tsx` окно оптовика, `PaymentForm.tsx` внести оплату, `schema.ts` правила формы                                                                                                                                                                                                                                                  |
-| `links`        | Ссылки на заказ    | Потом. `Links.tsx` список, `LinkForm.tsx` новая ссылка, `CopyLink.tsx` адрес и кнопка «Скопировать»                                                                                                                                                                                                                                                                                                                                   |
-| `pos`          | Касса              | `Pos.tsx` продажа, `Cart.tsx` чек, `cartStore.ts` что лежит в чеке (Zustand), `MySales.tsx` мои продажи                                                                                                                                                                                                                                                                           |
-| `public-order` | Страница оптовика  | Потом. `PublicOrder.tsx` заказ по ссылке, `OrderSent.tsx` заказ отправлен                                                                                                                                                                                                                                                                                                                |
-| `returns`      | Возвраты (бонус)   | Потом. `Returns.tsx` решение админа, `PosReturns.tsx` запрос кассира                                                                                                                                                                                                                                                                                                                     |
-| `batches`      | Партии (бонус)     | Потом. `Batches.tsx` список партий                                                                                                                                                                                                                                                                                                                                                       |
+| Папка | По-русски | Файлы |
+| --- | --- | --- |
+| `auth` | Вход | `AuthLayout.tsx` 3D-склад и стекло, `Login.tsx` вход, `FlyingLetters.tsx` буквы вылетают из поля, `LoginSuccess.tsx` галочка после входа, `Flight.tsx` пролёт через склад, `Forbidden.tsx` нет доступа, `ExitButton.tsx` кнопка «Выйти», `getUser.ts` кто вошёл |
+| `theme` | День и ночь | `ThemeButton.tsx` кнопка, `fire.ts` огонь и искры, `theme.ts` запоминает выбор, `getTheme.ts` читает его, `theme.css` анимация и цвета светлой темы |
+| `dashboard` | Главная | `Dashboard.tsx` страница. Её части: `HomePhoto.tsx` склад сверху, `Hero.tsx` месяц и кнопки, `MonthNumbers.tsx` берёт данные месяца, `Numbers.tsx` числа и долг, `Money.tsx` сумма поднимается от нуля, `IncomeChart.tsx` срок и суммы над графиком, `IncomeLine.tsx` сам график, `countIncome.ts` складывает дни, `NewOrders.tsx` новые заказы, `NewReturns.tsx` и `ReturnList.tsx` возвраты, `TopProducts.tsx` топ товаров |
+| `products` | Товары | `Products.tsx` список, `ProductRack.tsx` стеллаж с коробками, `ProductTable.tsx` таблица, `ProductStock.tsx` остаток, «мало» и «нет», `ProductButton.tsx` кнопка открывает окно, `ProductForm.tsx` окно товара, `ProductNow.tsx` остатки и цены в этом окне, `PhotoField.tsx` добавить или изменить фото, `photo.ts` найти фото и сохранить. `ProductPage.tsx` один товар, его части: `ProductPlaces.tsx` где лежит, `ProductPrices.tsx` цены, `ProductBatches.tsx` партии, `ProductMovements.tsx` история. `ProductName.tsx` фото или буква и название, `ProductSelect.tsx` поиск товара для прихода и передачи |
+| `admin` | Страница админа | `Admin.tsx` кто вошёл, что ждёт решения, выход |
+| `receipts` | Приход | `NewReceipt.tsx` новый приход, его части: `ReceiptItems.tsx` товары, `ReceiptExpenses.tsx` расходы. `countReceipt.ts` расчёт, `Receipts.tsx` список, `ReceiptPage.tsx` готовый приход, `ReceiptBatches.tsx` его партии |
+| `transfer` | Выход со склада | `TransferPage.tsx` страница, `Transfer.tsx` форма, `ShopChoice.tsx` выбор магазина, `TransferItems.tsx` таблица товаров, `countTransfer.ts` количество и сумма |
+| `shipments` | Накладные | `Shipments.tsx` страница списка, `ShipmentTable.tsx` таблица, `ShipmentPage.tsx` одна накладная, `ShipmentSheet.tsx` белый лист, `getMailText.ts` текст накладной для письма |
+| `shops` | Магазины и кассиры | `Shops.tsx` страница, `ShopCard.tsx` карточка магазина, `ShopButton.tsx` и `ShopForm.tsx` окно магазина, `CashierTable.tsx` кассиры, `CashierButton.tsx` и `CashierForm.tsx` окно кассира |
+| `mail` | Письма через Gmail | `MailButton.tsx` кнопка, `MessageButtons.tsx` WhatsApp и SMS с готовым номером и текстом, `MailForm.tsx` окно, `schema.ts` проверка полей, `actions.ts` отправка, `getFiles.ts` PDF к письму: накладная или квитанция |
+| `pdf` | Файлы для скачивания | `ReceiptPdf.tsx` приход, `ShipmentPdf.tsx` накладная, `downloadPdf.ts` отдаёт файл, `PaymentPdf.tsx` квитанция об оплате, `createShipmentPdf.tsx` и `createPaymentPdf.tsx` делают файл для письма, `styles.ts` вид, `Onest-*.ttf` шрифт |
+| `orders` | Заказы | `Orders.tsx` страница списка, `OrderTable.tsx` таблица, `getOrderText.ts` сообщение оптовику по статусу заказа, `OrderPage.tsx` один заказ, `OrderItems.tsx` товары заказа, `OrderActions.tsx` отправить, завершить, отменить, `OrderBadge.tsx` статус, `OrderSteps.tsx` путь заказа из трёх полос |
+| `wholesalers` | Оптовики и долги | `Wholesalers.tsx` страница списка, `WholesalerTable.tsx` таблица, `WholesalerButton.tsx` и `WholesalerForm.tsx` окно, `WholesalerPage.tsx` один оптовик, `History.tsx` накладные и оплаты в одной таблице, `PaymentForm.tsx` внести оплату, `getMailText.ts` письма и сообщения о долге и об оплате |
+| `returns` | Возвраты (бонус) | `Returns.tsx` страница, `NewReturns.tsx` ждут решения, `ReturnButtons.tsx` разрешить и отказать, `ReturnTable.tsx` решённые. У кассира: `PosReturns.tsx` страница, `ReturnDate.tsx` день продажи, `SoldItems.tsx` что продал, `AskButton.tsx` и `AskForm.tsx` окно запроса, `MyRequests.tsx` мои запросы |
+| `pos` | Касса | `Pos.tsx` берёт товары, `SaleScreen.tsx` экран продажи, `GoodsSearch.tsx` и `GoodsList.tsx` товары, `Cart.tsx` чек, `SoldCheck.tsx` «Продано», `cartStore.ts` что лежит в чеке (Zustand), `getLines.ts` строки чека, `SellBar.tsx` нижняя полоса на телефоне, `getSaleError.ts` текст ошибки, `Scanner.tsx` окно QR, `Camera.tsx` камера, `readQr.ts` читает QR, `MySales.tsx` мои продажи |
+| `links` | Ссылки на заказ | `Links.tsx` страница, `LinkTable.tsx` список, `LinkForm.tsx` новая ссылка, `LinkTerms.tsx` срок, `LinkItems.tsx` товары и цены, `PriceSheet.tsx` белый прайс, `LinkReady.tsx` готовый адрес, `CopyButton.tsx` «Скопировать», `LinkSwitch.tsx` включить и отключить, `getEnd.ts` дата конца, `getSite.ts` адрес сайта для ссылки: из интернета или из Wi-Fi |
+| `public-order` | Страница оптовика | `PublicOrder.tsx` берёт прайс по ссылке, `Opening.tsx` коробки падают на поддон, `OrderForm.tsx` весь заказ, `Good.tsx` товар с фото, `Quantity.tsx` кнопки количества, `OrderSheet.tsx` лист заказа, `OrderSent.tsx` заказ отправлен, `countOrder.ts` сумма, `getLinkError.ts` текст, если ссылка не работает |
+| `batches` | Партии и движения (бонус) | `Batches.tsx` страница, `BatchFilters.tsx` выбор товара и дат, `BatchTable.tsx` таблица партий. Историю движения берёт из `products` |
 
 **Одно правило:** из чужой папки `features` берём только через её `index.ts`. Это требует ТЗ преподавателя.
 
 ```ts
 // Правильно
-import { postReceipt } from "../receipts";
+import { getShops } from "../shops";
 // Неправильно
-import { postReceipt } from "../receipts/actions";
+import { getShops } from "../shops/actions";
 ```
+
+Напрямую берём только два файла: `auth/getUser.ts` и `theme/getTheme.ts`. Они читают cookies и работают только на сервере, а `index.ts` этих папок нужен и в браузере.
+
+`internet.mjs` в корне проекта открывает прайсы для всех телефонов: `npm run internet`. Адрес он пишет в `site.txt`.
 
 ## 4. Адреса страниц
 
-| Адрес              | Кто     | Файл в `src/features/`           |
-| ------------------ | ------- | -------------------------------- |
-| `/login`           | все     | `auth/Login.tsx`                 |
-| `/forbidden`       | все     | `auth/Forbidden.tsx`             |
-| `/`                | админ   | `dashboard/Dashboard.tsx`        |
-| `/products`        | админ   | `products/Products.tsx`          |
-| `/products/:id`    | админ   | `products/ProductPage.tsx`       |
-| `/receipts/new`    | админ   | `receipts/NewReceipt.tsx`        |
-| `/receipts/:id`    | админ   | `receipts/ReceiptPage.tsx`       |
-| `/transfer`        | админ   | `transfer/Transfer.tsx`          |
-| `/shipments/:id`   | админ   | `shipments/ShipmentPage.tsx`     |
-| `/shops`           | админ   | `shops/Shops.tsx`                |
-| `/orders`          | админ   | `orders/Orders.tsx`              |
-| `/orders/:id`      | админ   | `orders/OrderPage.tsx`           |
-| `/wholesalers`     | админ   | `wholesalers/Wholesalers.tsx`    |
-| `/wholesalers/:id` | админ   | `wholesalers/WholesalerPage.tsx` |
-| `/links`           | админ   | `links/Links.tsx`                |
-| `/pos`             | кассир  | `pos/Pos.tsx`                    |
-| `/pos/sales`       | кассир  | `pos/MySales.tsx`                |
-| `/z/:token`        | оптовик | `public-order/PublicOrder.tsx`   |
-| `/shipments`       | админ   | `shipments/Shipments.tsx`, бонус |
-| `/batches`         | админ   | `batches/Batches.tsx`, бонус     |
-| `/returns`         | админ   | `returns/Returns.tsx`, бонус     |
-| `/pos/returns`     | кассир  | `returns/PosReturns.tsx`, бонус  |
-
-У `/login` и `/forbidden` общий вид, поэтому они лежат в одной группе `app/(auth)`.
+| Адрес | Кто | Файл в `src/features/` |
+| --- | --- | --- |
+| `/login` | все | `auth/Login.tsx` |
+| `/logout` | все | страницы нет, отвечает `proxy.ts`: стирает cookies и ведёт на `/login` |
+| `/forbidden` | все | `auth/Forbidden.tsx` |
+| `/` | админ | `dashboard/Dashboard.tsx` |
+| `/admin` | админ | `admin/Admin.tsx` |
+| `/products` | админ | `products/Products.tsx` |
+| `/products/:id` | админ | `products/ProductPage.tsx` |
+| `/receipts` | админ | `receipts/Receipts.tsx` |
+| `/receipts/new` | админ | `receipts/NewReceipt.tsx` |
+| `/receipts/:id`, `/receipts/:id/pdf` | админ | `receipts/ReceiptPage.tsx`, `pdf/ReceiptPdf.tsx` |
+| `/transfer` | админ | `transfer/TransferPage.tsx` |
+| `/shipments` | админ | `shipments/Shipments.tsx` |
+| `/shipments/:id`, `/shipments/:id/pdf` | админ | `shipments/ShipmentPage.tsx`, `pdf/ShipmentPdf.tsx` |
+| `/shops` | админ | `shops/Shops.tsx` |
+| `/pos` | кассир | `pos/Pos.tsx` |
+| `/orders`, `/orders/:id` | админ | `orders/Orders.tsx`, `OrderPage.tsx` |
+| `/wholesalers`, `/wholesalers/:id` | админ | `wholesalers/Wholesalers.tsx`, `WholesalerPage.tsx` |
+| `/links` | админ | `links/Links.tsx` |
+| `/pos/sales` | кассир | `pos/MySales.tsx` |
+| `/products/labels` | админ | PDF: наклейки с QR для всех товаров, `pdf/LabelsPdf.tsx` |
+| `/products/:id/labels` | админ | PDF: лист наклеек одного товара |
+| `/z/:token` | оптовик, без входа | `public-order/PublicOrder.tsx` |
+| `/photos/:id` | все, без входа | фото товара из папки `photos` |
+| `/returns` | админ | `returns/Returns.tsx` |
+| `/batches` | админ | `batches/Batches.tsx` |
+| `/pos/returns` | кассир | `returns/PosReturns.tsx` |
 
 ## 5. Какой запрос в каком файле
 
-Здесь все запросы из ТЗ преподавателя. Название функции пишем такое же.
+**Уже есть:**
 
-| Файл                      | Функция                   | Запрос                                    |
-| ------------------------- | ------------------------- | ----------------------------------------- |
-| `shared/api/request.ts`   | `refreshTokens`           | `POST /auth/refresh`                      |
-| `auth/actions.ts`         | `logout`                  | `POST /auth/logout`                       |
-| `auth/actions.ts`         | `login`                   | `POST /auth/login`                        |
-| `dashboard/actions.ts`    | `getDashboard`, `getYear` | `GET /reports/dashboard`, для года 12 раз |
-| `products/actions.ts`     | `getProducts`             | `GET /products`                           |
-| `products/actions.ts`     | `getProduct`              | `GET /products/:id`                       |
-| `products/actions.ts`     | `getMovements`            | `GET /products/:id/movements`             |
-| `products/actions.ts`     | `postProduct`             | `POST /products`                          |
-| `products/actions.ts`     | `patchProduct`            | `PATCH /products/:id`                     |
-| `receipts/actions.ts`     | `getReceipt`              | `GET /receipts/:id`                       |
-| `receipts/actions.ts`     | `postReceipt`             | `POST /receipts`                          |
-| `transfer/actions.ts`     | `postTransfer`            | `POST /shipments/transfer`                |
-| `shipments/actions.ts`    | `getShipment`             | `GET /shipments/:id`                      |
-| `shops/actions.ts`        | `getShops`                | `GET /shops`                              |
-| `shops/actions.ts`        | `postShop`                | `POST /shops`                             |
-| `shops/actions.ts`        | `patchShop`               | `PATCH /shops/:id`                        |
-| `shops/actions.ts`        | `getCashiers`             | `GET /cashiers`                           |
-| `shops/actions.ts`        | `postCashier`             | `POST /cashiers`                          |
-| `shops/actions.ts`        | `patchCashier`            | `PATCH /cashiers/:id`                     |
-| `orders/actions.ts`       | `getOrders`               | `GET /orders`                             |
-| `orders/actions.ts`       | `getOrder`                | `GET /orders/:id`                         |
-| `orders/actions.ts`       | `shipOrder`               | `POST /orders/:id/ship`                   |
-| `orders/actions.ts`       | `completeOrder`           | `POST /orders/:id/complete`               |
-| `orders/actions.ts`       | `cancelOrder`             | `POST /orders/:id/cancel`                 |
-| `wholesalers/actions.ts`  | `getWholesalers`          | `GET /wholesalers`                        |
-| `wholesalers/actions.ts`  | `getWholesaler`           | `GET /wholesalers/:id`                    |
-| `wholesalers/actions.ts`  | `getWholesalerShipments`  | `GET /wholesalers/:id/shipments`          |
-| `wholesalers/actions.ts`  | `getPayments`             | `GET /wholesalers/:id/payments`           |
-| `wholesalers/actions.ts`  | `postWholesaler`          | `POST /wholesalers`                       |
-| `wholesalers/actions.ts`  | `patchWholesaler`         | `PATCH /wholesalers/:id`                  |
-| `wholesalers/actions.ts`  | `postPayment`             | `POST /wholesalers/:id/payments`          |
-| `links/actions.ts`        | `getLinks`                | `GET /order-links`                        |
-| `links/actions.ts`        | `postLink`                | `POST /order-links`                       |
-| `links/actions.ts`        | `patchLink`               | `PATCH /order-links/:id`                  |
-| `pos/actions.ts`          | `getPosProducts`          | `GET /pos/products`                       |
-| `pos/actions.ts`          | `getSales`                | `GET /pos/sales`                          |
-| `pos/actions.ts`          | `postSale`                | `POST /pos/sales`                         |
-| `public-order/actions.ts` | `getPublicLink`           | `GET /public/order-links/:token`          |
-| `public-order/actions.ts` | `postPublicOrder`         | `POST /public/order-links/:token/orders`  |
-| `shipments/actions.ts`    | `getShipments`, бонус     | `GET /shipments`                          |
-| `batches/actions.ts`      | `getBatches`, бонус       | `GET /batches`                            |
-| `returns/actions.ts`      | `getReturns`, бонус       | `GET /returns`                            |
-| `returns/actions.ts`      | `approveReturn`, бонус    | `POST /returns/:id/approve`               |
-| `returns/actions.ts`      | `rejectReturn`, бонус     | `POST /returns/:id/reject`                |
-| `returns/actions.ts`      | `getPosReturns`, бонус    | `GET /pos/returns`                        |
-| `returns/actions.ts`      | `postPosReturn`, бонус    | `POST /pos/returns`                       |
+| Файл                     | Функция                   | Запрос                                               |
+| ------------------------ | ------------------------- | ---------------------------------------------------- |
+| `proxy.ts`               | `postRefresh`             | `POST /auth/refresh`                                 |
+| `auth/actions.ts`        | `login`                   | `POST /auth/login`                                   |
+| `auth/actions.ts`        | `logout`                  | `POST /auth/logout`                                  |
+| `dashboard/actions.ts`   | `getDashboard`, `getYear` | `GET /reports/dashboard`, для года 12 раз            |
+| `products/actions.ts`    | `getProducts`             | `GET /products`                                      |
+| `products/actions.ts`    | `getAllProducts`          | `GET /products`, все страницы сразу                  |
+| `products/actions.ts`    | `getProduct`              | `GET /products/:id`                                  |
+| `products/actions.ts`    | `getMovements`            | `GET /products/:id/movements`                        |
+| `products/actions.ts`    | `postProduct`             | `POST /products`                                     |
+| `products/actions.ts`    | `patchProduct`            | `PATCH /products/:id`                                |
+| `receipts/actions.ts`    | `getReceipts`             | `GET /receipts`                                      |
+| `receipts/actions.ts`    | `getReceipt`              | `GET /receipts/:id`                                  |
+| `receipts/actions.ts`    | `postReceipt`             | `POST /receipts`                                     |
+| `transfer/actions.ts`    | `postTransfer`            | `POST /shipments/transfer`                           |
+| `shipments/actions.ts`   | `getShipments`            | `GET /shipments`                                     |
+| `shipments/actions.ts`   | `getShipment`             | `GET /shipments/:id`                                 |
+| `shops/actions.ts`       | `getShops`                | `GET /shops`                                         |
+| `shops/actions.ts`       | `postShop`                | `POST /shops`                                        |
+| `shops/actions.ts`       | `patchShop`               | `PATCH /shops/:id`                                   |
+| `shops/actions.ts`       | `getCashiers`             | `GET /cashiers`                                      |
+| `shops/actions.ts`       | `postCashier`             | `POST /cashiers`                                     |
+| `shops/actions.ts`       | `patchCashier`            | `PATCH /cashiers/:id`                                |
+| `orders/actions.ts`      | `getOrders`               | `GET /orders`                                        |
+| `wholesalers/actions.ts` | `getWholesalers`          | `GET /wholesalers`                                   |
+| `wholesalers/actions.ts` | `getWholesaler`           | `GET /wholesalers/:id`                               |
+| `mail/actions.ts`        | `postMail`                | не backend, а Gmail; админа проверяет `GET /auth/me` |
+| `returns/actions.ts`     | `getReturns`              | `GET /returns`                                       |
+| `returns/actions.ts`     | `approveReturn`           | `POST /returns/:id/approve`                          |
+| `returns/actions.ts`     | `rejectReturn`            | `POST /returns/:id/reject`                           |
+| `wholesalers/actions.ts` | `getWholesalerShipments`  | `GET /wholesalers/:id/shipments`                     |
+| `wholesalers/actions.ts` | `getPayments`             | `GET /wholesalers/:id/payments`                      |
+| `wholesalers/actions.ts` | `postWholesaler`          | `POST /wholesalers`                                  |
+| `wholesalers/actions.ts` | `patchWholesaler`         | `PATCH /wholesalers/:id`                             |
+| `wholesalers/actions.ts` | `postPayment`             | `POST /wholesalers/:id/payments`                     |
+| `orders/actions.ts`      | `getOrder`                | `GET /orders/:id`                                    |
+| `orders/actions.ts`      | `shipOrder`               | `POST /orders/:id/ship`                              |
+| `orders/actions.ts`      | `completeOrder`           | `POST /orders/:id/complete`                          |
+| `orders/actions.ts`      | `cancelOrder`             | `POST /orders/:id/cancel`                            |
 
-`GET /auth/me` зовём только перед выходом: если токен устарел, он обновится, и сервер точно забудет вход. `GET /receipts` не вызываем, экрана со списком приходов в ТЗ нет.
+**Потом.** Названия функций берём из ТЗ преподавателя:
+
+| Файл                      | Функция                | Запрос                                   |
+| ------------------------- | ---------------------- | ---------------------------------------- |
+| `links/actions.ts`        | `getLinks`             | `GET /order-links`                       |
+| `links/actions.ts`        | `postLink`             | `POST /order-links`                      |
+| `links/actions.ts`        | `patchLink`            | `PATCH /order-links/:id`                 |
+| `pos/actions.ts`          | `getPosProducts`       | `GET /pos/products`                      |
+| `pos/actions.ts`          | `getSales`             | `GET /pos/sales`                         |
+| `pos/actions.ts`          | `postSale`             | `POST /pos/sales`                        |
+| `public-order/actions.ts` | `getPublicLink`        | `GET /public/order-links/:token`         |
+| `public-order/actions.ts` | `postPublicOrder`      | `POST /public/order-links/:token/orders` |
+| `batches/actions.ts`      | `getBatches`, бонус    | `GET /batches`                           |
+| `returns/actions.ts`      | `getPosReturns`        | `GET /pos/returns`                       |
+| `returns/actions.ts`      | `postReturn`           | `POST /pos/returns`                      |
 
 **Длинные списки.** Сервер отдаёт их частями: `{ items, nextCursor }`.
 
-- Товары: `useInfiniteQuery` и кнопка «Загрузить ещё», почти как `InfiniteTodos.tsx` в домашке.
-- Остальные списки: функция `getAll(url)` из `request.ts` загружает все части сразу.
+- Товары и история движения: функция `getPages`. Сколько частей показать, написано в адресе, `?pages=2`. Кнопка `MoreButton` прибавляет единицу. Заказы, накладные и история оптовика берутся целиком, а на экран идут первые `pages * 20` строк: так работает поиск, которого нет на сервере.
+- Остальные списки: функция `getAll` загружает все части сразу.
 
 ## 6. Как пишем код
 
-Пример на товарах. Остальные темы пишем так же.
+Пример на магазинах, папка `features/shops`. Остальные темы пишем так же.
 
-**Запросы, `actions.ts`.** Первая строка `"use server"`: эти функции работают на нашем сервере, а не в браузере.
+**1. Запросы, `actions.ts`.** Первая строка `"use server"`: эти функции работают на нашем сервере, а не в браузере.
 
 ```ts
 "use server";
 
-import { request } from "../../shared/api/request";
-import type { List, Product, ProductInput } from "../../shared/api/types";
+import { revalidatePath } from "next/cache";
+import { api, getAll } from "../../shared/api/api";
+import { getError } from "../../shared/api/getError";
+import type { Answer, Shop, ShopInput } from "../../shared/api/types";
 
-export async function getProducts(search: string, cursor: string | null) {
-  return request<List<Product>>("get", "/products", { search, cursor });
+export async function getShops(): Promise<Answer<Shop[]>> {
+  try {
+    const data = await getAll<Shop>("/shops");
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 
-export async function postProduct(product: ProductInput) {
-  return request<Product>("post", "/products", product);
+export async function postShop(shop: ShopInput): Promise<Answer<Shop>> {
+  try {
+    const { data } = await api.post<Shop>("/shops", shop);
+    revalidatePath("/", "layout");
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
 }
 ```
 
-`request` отдаёт `{ status, data, error }`. Получилось: есть `data`. Не получилось: есть `error` с текстом.
+Как в домашке: `try`, запрос через axios, `catch`. Получилось: возвращаем `data`. Не получилось: `getError` возвращает `error` с текстом. После сохранения `revalidatePath` обновляет всё, что открыто.
 
-**Адрес, `app/(admin)/products/page.tsx`.**
+**2. Адрес, `app/(admin)/shops/page.tsx`.**
 
 ```tsx
-import { Products } from "../../../features/products";
+import { Shops } from "../../../features/shops";
 
 export default function Page() {
-  return <Products />;
+  return <Shops />;
 }
 ```
 
-**Страница, `Products.tsx`.** `useQuery` прямо в компоненте. `"use client"` пишем там, где есть кнопки, поля и `useState`:
+**3. Страница, `Shops.tsx`.** Хуков нет, `"use client"` нет. Данные ждём через `await`, а пока их нет, `Suspense` показывает `Loading`.
+
+```tsx
+import { Suspense } from "react";
+import ErrorBox from "../../shared/ui/ErrorBox";
+import Loading from "../../shared/ui/Loading";
+import { getShops } from "./actions";
+import ShopButton from "./ShopButton";
+import ShopCard from "./ShopCard";
+
+async function ShopList() {
+  const { data, error } = await getShops();
+
+  if (!data) return <ErrorBox text={error} />;
+  if (data.length === 0) return <p>Магазинов пока нет</p>;
+
+  return data.map((shop) => <ShopCard key={shop.id} shop={shop} />);
+}
+
+export default function Shops() {
+  return (
+    <>
+      <h1 className="title">Магазины</h1>
+      <ShopButton className="button">Магазин</ShopButton>
+      <Suspense fallback={<Loading />}><ShopList /></Suspense>
+    </>
+  );
+}
+```
+
+**4. Кнопка с окном, `ShopButton.tsx`.** Здесь нужен `useState`, поэтому первая строка `"use client"`.
 
 ```tsx
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
-import { useRouter, useSearchParams } from "next/navigation";
-import { getData } from "../../shared/api/getData";
-import { queryKeys } from "../../shared/api/queryKeys";
-import { getProducts } from "./actions";
-import ProductForm from "./ProductForm";
+import type { ReactNode } from "react";
+import ShopForm from "./ShopForm";
 
-export default function Products() {
+type Props = {
+  className: string;
+  children: ReactNode;
+};
+
+export default function ShopButton({ className, children }: Props) {
   const [open, setOpen] = useState(false);
-  const router = useRouter();
-  const params = useSearchParams();
-  const search = params.get("search") || "";
-
-  const { data, isError } = useQuery({
-    queryKey: [queryKeys.products, search],
-    queryFn: () => getData(getProducts(search, null)),
-  });
-  const products = data?.items;
 
   return (
-    <div>
-      <input
-        value={search}
-        onChange={(e) => router.replace("?search=" + encodeURIComponent(e.target.value))}
-        aria-label="Поиск"
-      />
-      <button onClick={() => setOpen(true)}>Новый товар</button>
-
-      {isError && <p>Нет связи с сервером</p>}
-      {!products && !isError && <p>Загрузка...</p>}
-      {products?.length === 0 && <p>Товаров пока нет</p>}
-      {products?.map((product) => (
-        <p key={product.id}>{product.name}</p>
-      ))}
-
-      {open && <ProductForm onClose={() => setOpen(false)} />}
-    </div>
+    <>
+      <button onClick={() => setOpen(true)} className={className}>{children}</button>
+      {open && <ShopForm onClose={() => setOpen(false)} />}
+    </>
   );
 }
 ```
 
-**Форма, `ProductForm.tsx`.** React Hook Form и Zod в одном файле, как в `form-react-hook-form`:
+**5. Правила полей, `schema.ts`.**
 
-```tsx
-"use client";
-
-import { useForm } from "react-hook-form";
+```ts
 import { z } from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { getData } from "../../shared/api/getData";
-import { queryKeys } from "../../shared/api/queryKeys";
-import { postProduct } from "./actions";
 
-const productSchema = z.object({
-  name: z.string().trim().min(1, "Введите название"),
-  wholesalePrice: z.number("Введите цену").positive("Цена больше нуля"),
-  retailPrice: z.number("Введите цену").positive("Цена больше нуля"),
+export const shopSchema = z.object({
+  name: z.string().trim().min(1, "Введите название").max(120, "Не больше 120 букв"),
+  address: z.string().trim().max(200, "Слишком длинный адрес"),
 });
 
-type ProductData = z.infer<typeof productSchema>;
+export type ShopData = z.infer<typeof shopSchema>;
+```
 
-export default function ProductForm({ onClose }: { onClose: () => void }) {
-  const queryClient = useQueryClient();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<ProductData>({
-    resolver: zodResolver(productSchema),
+**6. Форма, `ShopForm.tsx`.** React Hook Form проверяет поля по `schema.ts`, потом `send` зовёт Server Action.
+
+```tsx
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { send } from "../../shared/api/send";
+import { useToastStore } from "../../shared/lib/toastStore";
+import Button from "../../shared/ui/Button";
+import Input from "../../shared/ui/Input";
+import Modal from "../../shared/ui/Modal";
+import { postShop } from "./actions";
+import { shopSchema } from "./schema";
+import type { ShopData } from "./schema";
+
+export default function ShopForm({ onClose }: { onClose: () => void }) {
+  const showToast = useToastStore((state) => state.showToast);
+
+  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
+    resolver: zodResolver(shopSchema),
+    defaultValues: { name: "", address: "" },
   });
 
-  const mutation = useMutation({
-    mutationFn: (product: ProductData) => getData(postProduct(product)),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [queryKeys.products] });
-      onClose();
-    },
-  });
+  async function saveShop(form: ShopData) {
+    const { data, error } = await send(postShop(form));
+    if (!data) return setError("root", { message: error });
+
+    showToast("Магазин открыт", data.name);
+    onClose();
+  }
 
   return (
-    <form onSubmit={handleSubmit((product) => mutation.mutate(product))}>
-      <label>
-        Название
-        <input {...register("name")} />
-      </label>
-      <p>{errors.name?.message}</p>
+    <Modal title="Новый магазин" onClose={onClose}>
+      <form onSubmit={handleSubmit(saveShop)} noValidate>
+        <Input label="Название" error={errors.name?.message} {...register("name")} />
+        <Input label="Адрес, если есть" error={errors.address?.message} {...register("address")} />
 
-      <label>
-        Цена для оптовика
-        <input type="number" step="0.01" {...register("wholesalePrice", { valueAsNumber: true })} />
-      </label>
-      <p>{errors.wholesalePrice?.message}</p>
-
-      <label>
-        Цена для магазина
-        <input type="number" step="0.01" {...register("retailPrice", { valueAsNumber: true })} />
-      </label>
-      <p>{errors.retailPrice?.message}</p>
-
-      {mutation.isError && <p>Не удалось сохранить</p>}
-      <button disabled={mutation.isPending}>Сохранить</button>
-      <button type="button" onClick={onClose}>
-        Отмена
-      </button>
-    </form>
+        <p role="alert" className="text-sm text-error">{errors.root?.message}</p>
+        <Button disabled={isSubmitting}>Сохранить магазин</Button>
+      </form>
+    </Modal>
   );
 }
 ```
 
-Это упрощённый пример. В настоящем экране будут ещё пауза 300 мс у поиска, «Загрузить ещё», поле цвета и готовые детали из `shared/ui`.
+Примеры чуть короче настоящих файлов: там ещё значки, «Изменить» и кассиры.
 
 **Правила:**
 
-1. Один компонент, один файл, `export default function`. Двойные кавычки.
-2. Данные сервера берём через `useQuery`, меняем через `useMutation`. В Zustand их не кладём.
-3. Zustand в трёх местах: кто вошёл (`userStore.ts`), чек кассы (`cartStore.ts`) и сообщение (`toastStore.ts`) **(моё)**.
-4. Открыто ли окно, храним в `useState`. Поиск, вкладку и месяц храним в адресе страницы.
-5. Деньги и даты показываем только через `format.ts`.
-6. Цвета берём из `index.css`: пишем `bg-panel`, а не `bg-[#11181e]`.
-7. Без `any`: на это смотрит преподаватель.
-8. Новый общий файл создаём, только когда одно и то же понадобилось второй раз.
+1. Один компонент, один файл, `export default function`. Двойные кавычки. Комментариев в коде нет.
+2. Страница сама берёт данные через `await`. Хуки и `"use client"` только там, где без них никак: кнопка, поле, окно.
+3. Из браузера Server Action зовём через `send`. Ошибку показываем рядом с формой, форма не стирается.
+4. Zustand только для сообщения (`toastStore.ts`), потом ещё для чека кассы (`cartStore.ts`).
+5. Открыто ли окно, храним в `useState`. Поиск, вкладку, месяц и «Загрузить ещё» храним в адресе страницы.
+6. Деньги и даты показываем только через `format.ts`.
+7. Цвета берём из `index.css`: пишем `text-gray`, а не `text-[#aab5bd]`.
+8. Без `any`: на это смотрит преподаватель.
+9. Новый общий файл создаём, только когда одно и то же понадобилось второй раз.
 
 ## 7. Как работает вход
 
-1. `Login.tsx` зовёт Server Action `login`. Сервер отдаёт два токена и пользователя.
+1. `Login.tsx` зовёт Server Action `login`. Backend отдаёт два токена и пользователя.
 2. `login` кладёт их в cookies `httpOnly`: код в браузере их не видит.
-3. `proxy.ts` смотрит cookie `user` до открытия страницы и решает, куда можно.
-4. `request.ts` берёт токен из cookie и добавляет к каждому запросу.
-5. Backend ответил 401: `request.ts` один раз делает refresh, сохраняет оба новых токена и повторяет запрос. Старый refresh-токен больше не работает. Не вышло, значит на `/login`.
-6. Выход: `logout` сообщает backend, стирает cookies, страница загружается заново. Чек и старые данные пропадают сами.
+3. `proxy.ts` работает до открытия каждой страницы:
+   - cookie `user` нет: на `/login`. Чужая роль: на `/forbidden`;
+   - cookie `accessToken` есть: добавляет токен к запросу;
+   - cookie `accessToken` пропала, она живёт 10 минут: берёт у backend новые токены и кладёт их в cookies.
+4. `api.ts` берёт токен из запроса и передаёт его backend.
+5. Backend ответил 401: `getError.ts` ведёт на `/logout`.
+6. `/logout` стирает cookies и ведёт на `/login`. Иногда Next сам спрашивает этот адрес не как страницу, а как данные. Тогда `proxy.ts` отвечает пустым, и Next открывает `/logout` обычным способом. Для этого там проверка `text/html`.
+7. Кнопка «Выйти»: `logout` сообщает backend, потом открывается `/logout`.
 
-Страница оптовика работает без токена, поэтому в `public-order/actions.ts` берём `send`, а не `request`.
+Страница оптовика работает без токена, поэтому `proxy.ts` её не проверяет.
 
 ## 8. Что обновить после действия
 
-В проекте проще: после любого сохранения пишем `invalidateQueries()` без имени, и всё открытое обновляется само. Таблица ниже показывает, что меняется.
+Выбирать ничего не надо. После каждого сохранения в `actions.ts` стоит одна строка:
 
-| Действие                          | Обновить                                                       |
-| --------------------------------- | -------------------------------------------------------------- |
-| Приход                            | products, movements, receipts, dashboard                       |
-| Передача                          | products, movements, shops, shipments                          |
-| Продажа                           | posProducts, sales                                             |
-| Отгрузка                          | orders, products, movements, wholesalers, shipments, dashboard |
-| Оплата                            | wholesalers, payments, dashboard                               |
-| Завершить или отменить заказ      | orders, wholesalers, dashboard                                 |
-| Добавить или изменить что-то одно | только это: products, shops, cashiers, wholesalers или links   |
-| Бонус: запрос на возврат          | returns, sales                                                 |
-| Бонус: решение по возврату        | все сразу: `invalidateQueries()` без имени                     |
+```ts
+revalidatePath("/", "layout");
+```
 
-Ещё два имени: `publicLink` для страницы оптовика и `batches` для бонуса.
+Next заново берёт данные для открытой страницы и для меню: остаток, долг и число новых заказов обновляются сами. Человек вернулся на вкладку браузера: `AdminLayout.tsx` тоже обновляет страницу.
 
-Число новых заказов в меню приходит вместе с `dashboard`. Поэтому `AdminLayout.tsx` берёт `getDashboard` из `features/dashboard`. Это единственный файл в `shared`, который смотрит в `features`.
+Число новых заказов и возвратов для меню берёт `app/(admin)/layout.tsx` из `getDashboard`.
 
 ## 9. Команды
 
@@ -423,11 +481,14 @@ export default function ProductForm({ onClose }: { onClose: () => void }) {
 | `npm run lint`  | ищет ошибки в коде               |
 | `npm run build` | проверяет типы и собирает проект |
 
-Адрес backend лежит в `.env`. Сначала запускаем backend файлом `start-backend.cmd` в `Desktop/sklad-backend`, потом наш проект.
+Адрес backend, почта Gmail и пароль приложения лежат в `.env`, в GitHub этот файл не попадает. Сначала запускаем backend файлом `start-backend.cmd` в `Desktop/sklad-backend`, потом наш проект.
 
 ## 10. Где мы отступили от ТЗ преподавателя
 
-- **Дизайн свой, «Ангар»**, а не вариант А из Figma. Функции все те же. За похожесть на макет дают до 10 баллов вместе с адаптивом, поэтому сначала спрашиваем преподавателя.
-- **Next.js вместо Vite и React Router.** Cookies, Server Actions и proxy вместо `localStorage`, axios в браузере и `CheckRole`. Спрашиваем преподавателя, `TZ.md`, раздел 13.
+- **Дизайн свой, «Ангар»**, а не вариант А из Figma. Функции все те же.
+- **Next.js вместо Vite и React Router.** Cookies, Server Actions и `proxy.ts` вместо `localStorage`, axios в браузере и `CheckRole`. TanStack Query не нужен: данные берёт сама страница.
+- **В интернет не выкладываем**, сайт и backend работают только на этом компьютере.
 - MSW (поддельный сервер) не ставим: есть настоящий backend.
-- `Table`, `Select` и `PublicLayout` отдельно не делаем. Хватает обычных `<table>` и `<select>`, а у оптовика нет меню.
+- `Table` и `PublicLayout` отдельно не делаем. Хватает обычного `<table>`, а у оптовика нет меню.
+
+Это решил ты. Преподавателя лучше предупредить заранее, `TZ.md`, раздел 13.

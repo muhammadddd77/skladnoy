@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import { ArrowLeftIcon, FileTextIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { showDateTime, showMoney } from "../../shared/lib/format";
+import { showPhone } from "../../shared/lib/phone";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
-import { MailButton } from "../mail";
-import { showPhone } from "../wholesalers/showPhone";
+import { MailButton, MessageButtons } from "../mail";
 import { getOrder } from "./actions";
-import { getCancelText } from "./getCancelText";
+import { getOrderText } from "./getOrderText";
 import OrderActions from "./OrderActions";
 import OrderBadge from "./OrderBadge";
 import OrderItems from "./OrderItems";
@@ -58,7 +58,8 @@ async function OrderInfo({ id }: { id: string }) {
           <p className="mt-2 mb-4 text-sm text-gray">{hints[data.status]}</p>
 
           <OrderActions order={data} />
-          {data.status === "CANCELLED" && <MailButton subject={"Заказ " + data.number + " отменён"} text={getCancelText(data)} className="button-dark" />}
+          <MessageButtons phone={data.contactPhone} text={getOrderText(data)} />
+          {data.status === "CANCELLED" && <MailButton subject={"Заказ " + data.number + " отменён"} text={getOrderText(data)} className="button-dark" />}
           {data.shipment && <Link href={"/shipments/" + data.shipment.id} className="button-dark"><FileTextIcon />Накладная {data.shipment.number}</Link>}
         </aside>
       </div>

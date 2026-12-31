@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getToday } from "../../shared/lib/format";
 import Button from "../../shared/ui/Button";
 import ErrorBox from "../../shared/ui/ErrorBox";
-import { getBatchProducts } from "./actions";
+import { getAllProducts } from "../products";
 
 type Props = {
   product: string;
@@ -13,7 +13,7 @@ type Props = {
 };
 
 export default async function BatchFilters({ product, from, to }: Props) {
-  const { data, error } = await getBatchProducts();
+  const { data, error } = await getAllProducts();
 
   if (!data) return <ErrorBox text={error} />;
 

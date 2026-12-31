@@ -1,11 +1,17 @@
-import { api } from "../../shared/api/api";
-import type { ShipmentDetails, Wholesaler } from "../../shared/api/types";
-import { createShipmentPdf } from "../pdf";
+import { api, getAll } from "../../shared/api/api";
+import type { Payment, Shipment, ShipmentDetails, Wholesaler } from "../../shared/api/types";
+import { showDate } from "../../shared/lib/format";
+import { getHistory } from "../../shared/lib/getHistory";
+import { createPaymentPdf, createShipmentPdf } from "../pdf";
 
-export async function getFiles(shipmentId?: string) {
-  if (!shipmentId) return [];
+export type MailFile = {
+  shipmentId?: string;
+  paymentId?: string;
+  wholesalerId?: string;
+};
 
-  const { data: shipment } = await api.get<ShipmentDetails>("/shipments/" + shipmentId);
+async function getShipmentFile(id: string) {
+  const { data: shipment } = await api.get<ShipmentDetails>("/shipments/" + id);
   let wholesaler: Wholesaler | undefined;
 
   if (shipment.type === "ORDER") {
@@ -13,5 +19,23 @@ export async function getFiles(shipmentId?: string) {
     wholesaler = answer.data;
   }
 
-  return [{ filename: "Накладная " + shipment.number + ".pdf", content: await createShipmentPdf(shipment, wholesaler) }];
+  return { filename: "Накладная " + shipment.number + ".pdf", content: await createShipmentPdf(shipment, wholesaler) };
+}
+
+async function getPaymentFile(id: string, wholesalerId?: string) {
+  const address = "/wholesalers/" + wholesalerId;
+  const { data: wholesaler } = await api.get<Wholesaler>(address);
+  const shipments = await getAll<Shipment>(address + "/shipments");
+  const payments = await getAll<Payment>(address + "/payments");
+  const payment = getHistory(shipments, payments, wholesaler.debt).find((row) => row.id === id);
+
+  if (!payment) throw new Error("Оплата не найдена");
+
+  return { filename: "Квитанция " + showDate(payment.date) + ".pdf", content: await createPaymentPdf(wholesaler, payment.date, -payment.sum, payment.debt) };
+}
+
+export async function getFiles({ shipmentId, paymentId, wholesalerId }: MailFile) {
+  if (shipmentId) return [await getShipmentFile(shipmentId)];
+  if (paymentId) return [await getPaymentFile(paymentId, wholesalerId)];
+  return [];
 }

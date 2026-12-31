@@ -9,7 +9,9 @@ import { send } from "../../shared/api/send";
 import Button from "../../shared/ui/Button";
 import Input from "../../shared/ui/Input";
 import PasswordInput from "../../shared/ui/PasswordInput";
+import type { User } from "../../shared/api/types";
 import { login } from "./actions";
+import Flight from "./Flight";
 import FlyingLetters from "./FlyingLetters";
 import LoginSuccess from "./LoginSuccess";
 import { loginSchema } from "./schema";
@@ -20,7 +22,7 @@ const empty = { login: "", password: "" };
 export default function Login() {
   const router = useRouter();
   const [letters, setLetters] = useState(empty);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
   const { register, handleSubmit, reset, setError, setFocus, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(loginSchema), defaultValues: empty });
 
   function throwLetters(form: LoginData) {
@@ -38,12 +40,11 @@ export default function Login() {
     if (code === "INVALID_CREDENTIALS") throwLetters(form);
     if (!data) return setError("root", { message: error });
 
-    if (data.role === "ADMIN") setIsAdmin(true);
-    else router.replace("/pos");
+    setUser(data);
   }
 
-  function openHome() {
-    router.replace("/");
+  function openPage() {
+    router.replace(user?.role === "CASHIER" ? "/pos" : "/");
   }
 
   let title = "Вход";
@@ -52,28 +53,33 @@ export default function Login() {
 
   if (isSubmitting) buttonText = "Входим...";
 
-  if (isAdmin) {
+  if (user) {
     title = "Вы вошли";
     passwordLabel = "Пароль верный";
     buttonText = "Готово";
   }
 
   return (
-    <form onSubmit={handleSubmit(sendForm)} noValidate inert={isAdmin} className={isAdmin ? "auth-form done" : "auth-form"}>
-      <h1 className="title mb-5">{title}</h1>
+    <>
+      <form onSubmit={handleSubmit(sendForm)} noValidate inert={user !== null} className={user ? "auth-form done" : "auth-form"}>
+        <h1 className="title">{title}</h1>
+        <p className="auth-hint">{user ? user.name : "Для владельца и кассиров магазинов"}</p>
 
-      <div className="relative">
-        <Input label="Логин" icon={<UserIcon />} autoComplete="username" error={errors.login?.message} {...register("login")} />
-        <FlyingLetters text={letters.login} />
-      </div>
-      <div className="relative password">
-        <PasswordInput label={passwordLabel} autoComplete="current-password" error={errors.password?.message} {...register("password")} />
-        <FlyingLetters text={letters.password} />
-        {isAdmin && <LoginSuccess onEnd={openHome} />}
-      </div>
+        <div className="relative">
+          <Input label="Логин" icon={<UserIcon />} autoComplete="username" placeholder=" " error={errors.login?.message} {...register("login")} />
+          <FlyingLetters text={letters.login} />
+        </div>
+        <div className="relative password">
+          <PasswordInput label={passwordLabel} autoComplete="current-password" placeholder=" " error={errors.password?.message} {...register("password")} />
+          <FlyingLetters text={letters.password} />
+          {user && <LoginSuccess />}
+        </div>
 
-      <p role="alert" className="-mt-6 min-h-6 text-sm text-error">{!errors.password && errors.root?.message}</p>
-      <Button disabled={isSubmitting || isAdmin} className="mt-2">{buttonText}</Button>
-    </form>
+        <p role="alert" className="-mt-6 min-h-6 text-sm text-error">{!errors.password && errors.root?.message}</p>
+        <Button disabled={isSubmitting || user !== null} className="mt-2">{buttonText}</Button>
+      </form>
+
+      <Flight user={user} onEnd={openPage} />
+    </>
   );
 }

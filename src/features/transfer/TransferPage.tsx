@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
 import { getShops } from "../shops";
 import Transfer from "./Transfer";
@@ -11,9 +12,12 @@ async function TransferForm() {
 export default function TransferPage() {
   return (
     <>
-      <div className="page-top">
-        <h1 className="title">Выход со склада</h1>
-      </div>
+      <Hall photo="road">
+        <div className="mt-auto">
+          <h1>Выход со склада</h1>
+          <p>Выберите магазин и товар, накладная соберётся сама</p>
+        </div>
+      </Hall>
 
       <Suspense fallback={<div className="panel"><Loading /></div>}><TransferForm /></Suspense>
     </>

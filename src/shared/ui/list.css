@@ -42,6 +42,11 @@
 .list tr:has(.product-link):hover {
   background: var(--hover);
 }
+.list progress {
+  display: block;
+  width: 120px;
+  margin-left: auto;
+}
 
 .product-link {
   font-weight: 500;

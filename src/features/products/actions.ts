@@ -1,13 +1,22 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { api, getPages } from "../../shared/api/api";
+import { api, getAll, getPages } from "../../shared/api/api";
 import { getError } from "../../shared/api/getError";
 import type { Answer, List, Movement, Product, ProductDetails, ProductInput } from "../../shared/api/types";
 
 export async function getProducts(search: string, pages: number): Promise<Answer<List<Product>>> {
   try {
     const data = await getPages<Product>("/products", { search }, pages);
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
+}
+
+export async function getAllProducts(): Promise<Answer<Product[]>> {
+  try {
+    const data = await getAll<Product>("/products");
     return { data };
   } catch (error) {
     return getError(error);

@@ -2,14 +2,15 @@ import { Suspense } from "react";
 import { ArrowLeftIcon, LinkIcon, PencilSimpleIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import { showMoney } from "../../shared/lib/format";
+import { showPhone } from "../../shared/lib/phone";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
-import { MailButton } from "../mail";
+import { MailButton, MessageButtons } from "../mail";
 import { getWholesaler } from "./actions";
+import { getDebtMessage } from "./getMailText";
 import History from "./History";
 import PaymentForm from "./PaymentForm";
-import { showPhone } from "./showPhone";
 import WholesalerButton from "./WholesalerButton";
 
 const back = <Link href="/wholesalers" className="link back"><ArrowLeftIcon />Оптовики</Link>;
@@ -33,6 +34,7 @@ async function WholesalerInfo({ id, pages }: Props) {
             <h1>{data.name}</h1>
             <p>{[data.shopName, data.city, data.address].filter(Boolean).join(", ")}</p>
             <p><a href={"tel:" + data.phone}>{showPhone(data.phone)}</a></p>
+            <div className="page-buttons mt-4"><MessageButtons phone={data.phone} text={"Здравствуйте, " + data.name + "!"} /></div>
           </div>
           <div className="page-buttons">
             <Link href={"/links?new=1&wholesaler=" + id} className="button-dark"><LinkIcon />Ссылка на заказ</Link>
@@ -45,7 +47,7 @@ async function WholesalerInfo({ id, pages }: Props) {
       <div className="work">
         <section className="panel">
           <div className="panel-top"><h2>Накладные и оплаты</h2></div>
-          <Suspense fallback={<Loading />}><History id={id} debt={data.debt} pages={pages} /></Suspense>
+          <Suspense fallback={<Loading />}><History id={id} name={data.name} debt={data.debt} pages={pages} /></Suspense>
         </section>
 
         <aside className="panel total max-[1399px]:-order-1">
@@ -59,7 +61,14 @@ async function WholesalerInfo({ id, pages }: Props) {
               <div><dt>Заказов</dt><dd>{data.ordersCount}</dd></div>
             </dl>
           )}
-          {data.debt > 0 && <PaymentForm wholesaler={data} />}
+          <PaymentForm wholesaler={data} />
+
+          {data.debt > 0 && (
+            <>
+              <h2 className="mt-6">Напомнить о долге</h2>
+              <MessageButtons phone={data.phone} text={getDebtMessage(data.name, data.debt)} />
+            </>
+          )}
         </aside>
       </div>
     </>

@@ -30,6 +30,7 @@ html {
   --dark-button: rgb(34 45 54 / 0.85);
   --dark-button-hover: #2e3c47;
   --input: rgb(0 0 0 / 0.3);
+  --paper: #f1f0ea;
   --avatar: #3a2a14;
   --avatar-text: #ffd9a8;
   --page-photo: linear-gradient(90deg, rgb(11 16 21 / 0.85) 256px, transparent 75%), linear-gradient(rgb(11 16 21 / 0.35), var(--color-bg) 460px);
@@ -40,6 +41,11 @@ html {
   scrollbar-color: #8a6a45 transparent;
   scrollbar-width: thin;
   background: var(--color-bg);
+}
+
+html,
+body {
+  overflow-x: clip;
 }
 
 body {

@@ -2,8 +2,8 @@ import { WarehouseIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { ShipmentDetails, Wholesaler } from "../../shared/api/types";
 import { showDate, showMoney, showQty } from "../../shared/lib/format";
+import { showPhone } from "../../shared/lib/phone";
 import Paper from "../../shared/ui/Paper";
-import { showPhone } from "../wholesalers/showPhone";
 
 type Props = {
   shipment: ShipmentDetails;

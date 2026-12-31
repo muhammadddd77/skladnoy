@@ -6,10 +6,11 @@ import { api } from "../../shared/api/api";
 import { getError } from "../../shared/api/getError";
 import type { Answer, User } from "../../shared/api/types";
 import { getFiles } from "./getFiles";
+import type { MailFile } from "./getFiles";
 import { mailSchema } from "./schema";
 import type { MailData } from "./schema";
 
-export async function postMail(form: MailData, subject: string, shipmentId?: string): Promise<Answer<string>> {
+export async function postMail(form: MailData, subject: string, file: MailFile = {}): Promise<Answer<string>> {
   const user = process.env.GMAIL_LOGIN;
   const pass = process.env.GMAIL_PASSWORD?.replaceAll(" ", "");
   const { data: mail } = mailSchema.safeParse(form);
@@ -21,7 +22,7 @@ export async function postMail(form: MailData, subject: string, shipmentId?: str
   try {
     const answer = await api.get<User>("/auth/me");
     role = answer.data.role;
-    files = await getFiles(shipmentId);
+    files = await getFiles(file);
   } catch (error) {
     return getError(error);
   }

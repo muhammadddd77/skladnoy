@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { PackageIcon, PlusIcon } from "@phosphor-icons/react/ssr";
+import { PackageIcon, PlusIcon, QrCodeIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
@@ -41,6 +41,7 @@ export default function Products({ search, pages, newId }: Props) {
         <h1 className="title">Товары</h1>
         <Search label="Название или код товара" />
         <div className="page-buttons">
+          <a href="/products/labels" className="button-dark"><QrCodeIcon />Наклейки с QR</a>
           <ProductButton><PackageIcon />Новый товар</ProductButton>
           <Link href="/receipts/new" className="button"><PlusIcon />Приход</Link>
         </div>

@@ -1,15 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { ReactNode } from "react";
 import { ArrowUUpLeftIcon, ClipboardTextIcon, FileTextIcon, HouseIcon, LinkIcon, ListIcon, PackageIcon, PlusIcon, ReceiptIcon, SignOutIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon, WarehouseIcon, XIcon } from "@phosphor-icons/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ExitButton } from "../../features/auth";
 import { ThemeButton } from "../../features/theme";
 import type { Theme } from "../../features/theme";
 import type { User } from "../api/types";
 import MenuLink from "./MenuLink";
+import Refresh from "./Refresh";
 
 type Props = {
   user: User | null;
@@ -20,17 +20,7 @@ type Props = {
 };
 
 export default function AdminLayout({ user, theme, newOrders, newReturns, children }: Props) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    function updatePage() {
-      if (!document.hidden) router.refresh();
-    }
-
-    document.addEventListener("visibilitychange", updatePage);
-    return () => document.removeEventListener("visibilitychange", updatePage);
-  }, [router]);
 
   function closeMenu() {
     setOpen(false);
@@ -38,6 +28,7 @@ export default function AdminLayout({ user, theme, newOrders, newReturns, childr
 
   return (
     <div className="page admin">
+      <Refresh />
       <button onClick={() => setOpen(true)} aria-label="Открыть меню" className="menu-button"><ListIcon /></button>
 
       <aside className={open ? "menu open" : "menu"}>

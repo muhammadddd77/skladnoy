@@ -3,15 +3,13 @@
 import { PlusIcon, TruckIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getCurrentMonth, showMonth } from "../../shared/lib/format";
+import { getCurrentMonth, getMonthBefore, showMonth } from "../../shared/lib/format";
 
 function getMonths() {
-  const months: string[] = [];
-  const date = new Date(getCurrentMonth());
+  const months = [getCurrentMonth()];
 
-  for (let i = 0; i < 12; i++) {
-    months.push(date.toISOString().slice(0, 7));
-    date.setUTCMonth(date.getUTCMonth() - 1);
+  for (let i = 0; i < 11; i++) {
+    months.push(getMonthBefore(months[i]));
   }
 
   return months;

@@ -2,19 +2,21 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { showMoney } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
+import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
-import ProductMovements from "../products/ProductMovements";
+import { ProductMovements } from "../products";
 import { getBatches } from "./actions";
 import BatchFilters from "./BatchFilters";
 import BatchTable from "./BatchTable";
 
-type Props = {
+type ListProps = {
   product: string;
   from: string;
   to: string;
   all: boolean;
-  pages: number;
 };
+
+type Props = ListProps & { pages: number };
 
 async function BatchFacts() {
   const { data } = await getBatches("", "", "");
@@ -32,7 +34,7 @@ async function BatchFacts() {
   );
 }
 
-async function BatchList({ product, from, to, all }: Omit<Props, "pages">) {
+async function BatchList({ product, from, to, all }: ListProps) {
   const { data, error } = await getBatches(product, from, to);
 
   if (!data) return <ErrorBox text={error} />;
@@ -54,15 +56,14 @@ async function BatchList({ product, from, to, all }: Omit<Props, "pages">) {
 export default function Batches({ product, from, to, all, pages }: Props) {
   return (
     <>
-      <section className="hall">
-        <div className="hall-photo" aria-hidden="true"><div className="hall-stage bg-[url(../3d/batch.webp)]" /></div>
+      <Hall photo="batch">
         <div className="hall-bottom">
           <div>
             <h1>Партии и движения</h1>
             <Suspense><BatchFacts /></Suspense>
           </div>
         </div>
-      </section>
+      </Hall>
 
       <section className="panel mb-5">
         <Suspense fallback={<div className="mb-6 h-17" />}><BatchFilters product={product} from={from} to={to} /></Suspense>

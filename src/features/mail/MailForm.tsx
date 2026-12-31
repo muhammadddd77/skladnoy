@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { EnvelopeSimpleIcon, PaperPlaneTiltIcon } from "@phosphor-icons/react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,6 +8,7 @@ import Input from "../../shared/ui/Input";
 import Modal from "../../shared/ui/Modal";
 import TextArea from "../../shared/ui/TextArea";
 import { postMail } from "./actions";
+import type { MailFile } from "./getFiles";
 import { mailSchema } from "./schema";
 import type { MailData } from "./schema";
 
@@ -19,15 +19,14 @@ function getGmailLink(email: string, subject: string, message: string) {
 type Props = {
   subject: string;
   text: string;
-  shipmentId?: string;
+  file?: MailFile;
   onClose: () => void;
 };
 
-export default function MailForm({ subject, text, shipmentId, onClose }: Props) {
+export default function MailForm({ subject, text, file, onClose }: Props) {
   const showToast = useToastStore((state) => state.showToast);
-  const [errorText, setErrorText] = useState("");
 
-  const { register, handleSubmit, control, formState: { errors, isSubmitting } } = useForm({
+  const { register, handleSubmit, control, setError, formState: { errors, isSubmitting } } = useForm({
     resolver: zodResolver(mailSchema),
     defaultValues: { email: "", message: text.replace(/[\u202f\u00a0]/g, " ") },
   });
@@ -35,10 +34,9 @@ export default function MailForm({ subject, text, shipmentId, onClose }: Props) 
   const { email = "", message = "" } = useWatch({ control });
 
   async function sendMail(form: MailData) {
-    setErrorText("");
-    const { data, error } = await send(postMail(form, subject, shipmentId));
+    const { data, error } = await send(postMail(form, subject, file));
 
-    if (!data) return setErrorText(error || "");
+    if (!data) return setError("root", { message: error });
 
     showToast("Письмо отправлено", data);
     onClose();
@@ -50,10 +48,10 @@ export default function MailForm({ subject, text, shipmentId, onClose }: Props) 
         <Input label="Почта получателя" icon={<EnvelopeSimpleIcon />} type="email" autoComplete="email" placeholder="optovik@gmail.com" error={errors.email?.message} {...register("email")} />
         <TextArea label="Сообщение" rows={8} error={errors.message?.message} {...register("message")} />
 
-        {shipmentId && <p className="mb-3 text-sm text-gray">Накладная в PDF прикрепится сама.</p>}
-        {errorText && (
+        {file && <p className="mb-3 text-sm text-gray">{file.paymentId ? "Квитанция" : "Накладная"} в PDF прикрепится сама.</p>}
+        {errors.root && (
           <p role="alert" className="mb-3 text-sm text-error">
-            {errorText}. <a href={getGmailLink(email, subject, message)} target="_blank" rel="noreferrer" className="link">Открыть письмо в Gmail</a>
+            {errors.root.message}. <a href={getGmailLink(email, subject, message)} target="_blank" rel="noreferrer" className="link">Открыть письмо в Gmail</a>
           </p>
         )}
 

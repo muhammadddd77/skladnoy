@@ -36,6 +36,10 @@ export function showDateTime(date: string) {
   return new Date(date).toLocaleString("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Asia/Dushanbe" });
 }
 
+export function showTime(date: string) {
+  return new Date(date).toLocaleTimeString("ru-RU", { timeStyle: "short", timeZone: "Asia/Dushanbe" });
+}
+
 export function getToday() {
   return new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Dushanbe" });
 }

@@ -3,7 +3,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { cookieSettings, tokenSettings } from "./shared/api/cookieSettings";
 import type { Tokens, User } from "./shared/api/types";
+import { isInternet } from "./shared/lib/isInternet";
 
+const openPages = ["/login", "/logout", "/forbidden"];
 const refreshing: Record<string, Promise<Tokens>> = {};
 
 async function postRefresh(refreshToken: string) {
@@ -46,39 +48,51 @@ async function openPage(request: NextRequest) {
   }
 }
 
+function go(request: NextRequest, address: string) {
+  return NextResponse.redirect(new URL(address, request.url));
+}
+
+function closeForInternet() {
+  return new NextResponse("Эта страница открывается только на компьютере владельца", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+}
+
+function logout(request: NextRequest) {
+  const isPage = request.headers.get("accept")?.includes("text/html");
+  const response = isPage ? go(request, "/login") : new NextResponse();
+
+  response.cookies.delete("accessToken");
+  response.cookies.delete("refreshToken");
+  response.cookies.delete("user");
+  return response;
+}
+
 export function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
   const savedUser = request.cookies.get("user")?.value;
+  const host = request.headers.get("host") || "";
 
-  function go(address: string) {
-    return NextResponse.redirect(new URL(address, request.url));
-  }
+  const isPos = path.startsWith("/pos");
+  const isOpen = isPos || openPages.includes(path);
 
-  if (path === "/logout") {
-    const isPage = request.headers.get("accept")?.includes("text/html");
-    const response = isPage ? go("/login") : new NextResponse();
+  if (isInternet(host) && path === "/") return go(request, "/pos");
+  if (isInternet(host) && !isOpen) return closeForInternet();
 
-    response.cookies.delete("accessToken");
-    response.cookies.delete("refreshToken");
-    response.cookies.delete("user");
-    return response;
-  }
+  if (path === "/logout") return logout(request);
 
   if (!savedUser && path === "/login") return;
-  if (!savedUser) return go("/login");
+  if (!savedUser) return go(request, "/login");
 
   const user: User = JSON.parse(savedUser);
-  const isPos = path.startsWith("/pos");
 
-  if (path === "/login" && user.role === "CASHIER") return go("/pos");
-  if (path === "/login") return go("/");
+  if (path === "/login" && user.role === "CASHIER") return go(request, "/pos");
+  if (path === "/login") return go(request, "/");
   if (path === "/forbidden") return openPage(request);
-  if (user.role === "CASHIER" && !isPos) return go("/forbidden");
-  if (user.role === "ADMIN" && isPos) return go("/forbidden");
+  if (user.role === "CASHIER" && !isPos) return go(request, "/forbidden");
+  if (user.role === "ADMIN" && isPos) return go(request, "/forbidden");
 
   return openPage(request);
 }
 
 export const config = {
-  matcher: "/((?!_next|favicon.svg|n/|z/).*)",
+  matcher: "/((?!_next|favicon.svg|photos/|n/|z/).*)",
 };

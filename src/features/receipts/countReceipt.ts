@@ -9,14 +9,19 @@ export function countBatches(batches: Batch[]) {
 }
 
 export function countReceipt(items: ReceiptForm["items"], expenses: ReceiptForm["expenses"]) {
+  let quantity = 0;
   let purchase = 0;
   let expense = 0;
   let share = 0;
 
-  items.forEach((item) => { purchase = purchase + getPlus(item.quantity) * getPlus(item.purchasePrice); });
+  items.forEach((item) => {
+    quantity = quantity + getPlus(item.quantity);
+    purchase = purchase + getPlus(item.quantity) * getPlus(item.purchasePrice);
+  });
+
   expenses.forEach((item) => { expense = expense + getPlus(item.amount); });
 
   if (purchase > 0) share = expense / purchase;
 
-  return { purchase, expense, share, total: purchase + expense };
+  return { quantity, purchase, expense, share, total: purchase + expense };
 }

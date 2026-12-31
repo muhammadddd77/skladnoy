@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { Wholesaler } from "../../shared/api/types";
 import { showMoney } from "../../shared/lib/format";
-import { showPhone } from "./showPhone";
+import { showPhone } from "../../shared/lib/phone";
 
 export default function WholesalerTable({ wholesalers }: { wholesalers: Wholesaler[] }) {
+  const biggest = Math.max(...wholesalers.map((item) => item.debt));
+
   return (
     <table className="list">
       <thead>
@@ -27,6 +29,7 @@ export default function WholesalerTable({ wholesalers }: { wholesalers: Wholesal
             <td className="max-md:hidden">{showMoney(item.paidTotal)}</td>
             <td className="max-md:order-1 max-md:!text-right">
               {item.debt > 0 && <b className="text-[17px] font-semibold text-sand">{showMoney(item.debt)}</b>}
+              {item.debt > 0 && <progress value={item.debt} max={biggest} aria-hidden="true" />}
               {item.debt === 0 && <span className="text-gray">Нет долга</span>}
             </td>
           </tr>

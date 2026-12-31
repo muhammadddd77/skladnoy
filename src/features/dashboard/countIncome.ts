@@ -1,7 +1,7 @@
-import type { Dashboard } from "../../shared/api/types";
+type Day = { date: string; shops: number; wholesale: number };
 
-export type Days = Dashboard["incomeByDay"];
-export type IncomeDay = Days[number] & { total: number; before: number };
+export type Days = Day[];
+export type IncomeDay = Day & { total: number; before: number };
 
 export function addBefore(days: Days, oldDays: Days): IncomeDay[] {
   return days.map((day, index) => {

@@ -95,13 +95,22 @@
 .hall-low {
   background-image: url("../../3d/low.webp");
 }
+.hall-batch {
+  background-image: url("../../3d/batch.webp");
+}
+.hall-return {
+  background-image: url("../../3d/return.webp");
+}
+.hall-link {
+  background-image: url("../../3d/link.webp");
+}
 
 html {
   --hall-light: brightness(0.8);
   --hall-shade: 0.88;
 }
 [data-theme="light"] {
-  --hall-light: none;
+  --hall-light: brightness(0.92);
   --hall-shade: 0.9;
 }
 

@@ -1,15 +1,20 @@
 "use server";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { api } from "../../shared/api/api";
 import { cookieSettings, tokenSettings } from "../../shared/api/cookieSettings";
 import { getError } from "../../shared/api/getError";
 import type { Answer, AuthResponse, User } from "../../shared/api/types";
+import { isInternet } from "../../shared/lib/isInternet";
 import type { LoginData } from "./schema";
 
 export async function login(form: LoginData): Promise<Answer<User>> {
   try {
     const { data } = await api.post<AuthResponse>("/auth/login", form);
+    const host = (await headers()).get("host") || "";
+
+    if (isInternet(host) && data.user.role === "ADMIN") return { error: "Владелец входит только на своём компьютере" };
+
     const store = await cookies();
 
     store.set("accessToken", data.accessToken, tokenSettings);

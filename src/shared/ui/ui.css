@@ -105,6 +105,11 @@
   resize: vertical;
   transition: 0.2s;
 }
+@media (pointer: coarse) {
+  .field :is(input, textarea, select) {
+    font-size: 16px;
+  }
+}
 .field input[type="password"] {
   font-size: 20px;
   letter-spacing: 2px;

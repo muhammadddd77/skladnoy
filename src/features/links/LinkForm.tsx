@@ -7,7 +7,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { send } from "../../shared/api/send";
 import type { OrderLink, Product, Wholesaler } from "../../shared/api/types";
-import { getNumber } from "../../shared/lib/numbers";
+import { getNumber, writePrice } from "../../shared/lib/numbers";
 import Button from "../../shared/ui/Button";
 import Select from "../../shared/ui/Select";
 import { postLink } from "./actions";
@@ -23,11 +23,12 @@ type Props = {
   products: Product[];
   wholesalers: Wholesaler[];
   forWhom: string;
+  site: string;
 };
 
 const columns = "mb-5 grid items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_360px]";
 
-export default function LinkForm({ products, wholesalers, forWhom }: Props) {
+export default function LinkForm({ products, wholesalers, forWhom, site }: Props) {
   const [search, setSearch] = useState("");
   const [link, setLink] = useState<OrderLink | null>(null);
 
@@ -36,7 +37,7 @@ export default function LinkForm({ products, wholesalers, forWhom }: Props) {
     defaultValues: {
       wholesalerId: forWhom,
       days: "7",
-      items: products.map((product) => ({ productId: product.id, name: product.name, isChosen: false, price: product.wholesalePrice.toFixed(2).replace(".", ",") })),
+      items: products.map((product) => ({ productId: product.id, name: product.name, isChosen: false, price: writePrice(product.wholesalePrice) })),
     },
   });
 
@@ -71,7 +72,7 @@ export default function LinkForm({ products, wholesalers, forWhom }: Props) {
   if (link) {
     return (
       <div className={columns}>
-        <LinkReady link={link} />
+        <LinkReady link={link} site={site} />
         <PriceSheet name={wholesaler?.name} end={getEnd(days)} items={chosen} />
       </div>
     );

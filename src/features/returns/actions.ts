@@ -35,3 +35,23 @@ export async function rejectReturn(id: string): Promise<Answer<ReturnRequest>> {
     revalidatePath("/", "layout");
   }
 }
+
+export async function getPosReturns(): Promise<Answer<ReturnRequest[]>> {
+  try {
+    const data = await getAll<ReturnRequest>("/pos/returns");
+    return { data };
+  } catch (error) {
+    return getError(error);
+  }
+}
+
+export async function postReturn(item: { saleItemId: string; quantity: number; reason: string }): Promise<Answer<ReturnRequest>> {
+  try {
+    const { data } = await api.post<ReturnRequest>("/pos/returns", item);
+    return { data };
+  } catch (error) {
+    return getError(error);
+  } finally {
+    revalidatePath("/", "layout");
+  }
+}

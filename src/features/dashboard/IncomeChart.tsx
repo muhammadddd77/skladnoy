@@ -17,7 +17,9 @@ type Props = {
   month: string;
 };
 
-const periods = [
+type Period = { count: number; text: string; ago: string };
+
+const periods: Period[] = [
   { count: 7, text: "7 дней", ago: "неделю назад" },
   { count: 14, text: "14 дней", ago: "две недели назад" },
   { count: 31, text: "Месяц", ago: "месяц назад" },
@@ -44,7 +46,7 @@ export default function IncomeChart({ days, oldDays, month }: Props) {
     setOldMonths(old.data || []);
   }
 
-  function choosePeriod(item: (typeof periods)[number]) {
+  function choosePeriod(item: Period) {
     setPeriod(item);
     if (item.text === "Год" && months.length === 0) loadYear();
   }

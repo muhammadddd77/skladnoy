@@ -56,7 +56,7 @@
   --rack-light: brightness(1);
 }
 [data-theme="light"] {
-  --rack-light: brightness(1.45);
+  --rack-light: brightness(1.2);
 }
 
 .rack-place {

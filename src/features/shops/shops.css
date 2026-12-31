@@ -31,7 +31,7 @@ html {
   --shop-light: none;
 }
 [data-theme="light"] {
-  --shop-light: brightness(1.3);
+  --shop-light: brightness(1.08);
 }
 
 .shop-top {

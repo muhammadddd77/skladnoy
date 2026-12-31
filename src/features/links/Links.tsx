@@ -1,11 +1,13 @@
 import { Suspense } from "react";
 import { ArrowLeftIcon, PlusIcon } from "@phosphor-icons/react/ssr";
-import { headers } from "next/headers";
 import Link from "next/link";
 import ErrorBox from "../../shared/ui/ErrorBox";
+import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
+import { getAllProducts } from "../products";
 import { getWholesalers } from "../wholesalers";
-import { getLinkProducts, getLinks } from "./actions";
+import { getLinks } from "./actions";
+import { getSite } from "./getSite";
 import LinkForm from "./LinkForm";
 import LinkTable from "./LinkTable";
 
@@ -15,23 +17,24 @@ type Props = {
 };
 
 async function NewLink({ forWhom }: { forWhom: string }) {
-  const { data: products, error } = await getLinkProducts();
+  const { data: products, error } = await getAllProducts();
   const { data: wholesalers, error: wholesalersError } = await getWholesalers();
+  const site = await getSite();
 
   if (!products || !wholesalers) return <div className="panel mb-5"><ErrorBox text={error || wholesalersError} /></div>;
   if (products.length === 0) return <p className="panel mb-5 text-gray">Сначала добавьте товар, потом соберите из него прайс.</p>;
 
-  return <LinkForm products={products} wholesalers={wholesalers} forWhom={forWhom} />;
+  return <LinkForm products={products} wholesalers={wholesalers} forWhom={forWhom} site={site} />;
 }
 
 async function LinkList() {
   const { data, error } = await getLinks();
-  const host = (await headers()).get("host");
+  const site = await getSite();
 
   if (!data) return <ErrorBox text={error} />;
   if (data.length === 0) return <p className="text-gray">Ссылок пока нет. Создайте первую и отправьте оптовику.</p>;
 
-  return <LinkTable links={data} site={"http://" + host} />;
+  return <LinkTable links={data} site={site} />;
 }
 
 async function LinkFacts() {
@@ -50,8 +53,7 @@ async function LinkFacts() {
 export default function Links({ isNew, forWhom }: Props) {
   return (
     <>
-      <section className="hall">
-        <div className="hall-photo" aria-hidden="true"><div className="hall-stage bg-[url(../3d/link.webp)]" /></div>
+      <Hall photo="link">
         {isNew && <Link href="/links" className="link back"><ArrowLeftIcon />Ссылки на заказ</Link>}
         <div className="hall-bottom">
           <div>
@@ -61,7 +63,7 @@ export default function Links({ isNew, forWhom }: Props) {
           </div>
           {!isNew && <Link href="/links?new=1" className="button"><PlusIcon />Новая ссылка</Link>}
         </div>
-      </section>
+      </Hall>
 
       {isNew && <Suspense fallback={<div className="panel"><Loading /></div>}><NewLink forWhom={forWhom} /></Suspense>}
       {!isNew && <section className="panel"><Suspense fallback={<Loading />}><LinkList /></Suspense></section>}
