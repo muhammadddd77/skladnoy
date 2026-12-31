@@ -1,5 +1,8 @@
-import Soon from "../../../shared/ui/Soon";
+import { Shipments } from "../../../features/shipments";
 
-export default function Page() {
-  return <Soon title="Накладные" />;
+type Props = { searchParams: Promise<{ type?: string; search?: string; pages?: string }> };
+
+export default async function Page({ searchParams }: Props) {
+  const { type, search, pages } = await searchParams;
+  return <Shipments type={type || ""} search={search || ""} pages={Number(pages) || 1} />;
 }

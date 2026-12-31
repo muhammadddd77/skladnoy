@@ -1,5 +1,6 @@
-import Soon from "../../../../shared/ui/Soon";
+import { OrderPage } from "../../../../features/orders";
 
-export default function Page() {
-  return <Soon title="Заказ" />;
+export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  return <OrderPage id={id} />;
 }
