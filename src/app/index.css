@@ -228,6 +228,9 @@ button {
   .total {
     position: static;
   }
+  .total-first {
+    order: -1;
+  }
 }
 
 @media (max-width: 767px) {
