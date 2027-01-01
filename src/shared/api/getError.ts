@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { noConnection } from "../lib/noConnection";
 import type { ApiError } from "./types";
 
-export function getError(error: unknown) {
+export function взятьОшибку(error: unknown) {
   if (!axios.isAxiosError<ApiError>(error) || !error.response) return { error: noConnection };
 
   const { status, data } = error.response;

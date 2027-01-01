@@ -15,7 +15,7 @@ export default function AuthLayout({ theme, children }: { theme: Theme; children
   const pathname = usePathname();
   const page = useRef<HTMLElement>(null);
 
-  function moveMouse(event: MouseEvent<HTMLElement>) {
+  function двигатьМышь(event: MouseEvent<HTMLElement>) {
     const x = (event.clientX / window.innerWidth) * 2 - 1;
     const y = (event.clientY / window.innerHeight) * 2 - 1;
 
@@ -24,7 +24,7 @@ export default function AuthLayout({ theme, children }: { theme: Theme; children
   }
 
   return (
-    <main ref={page} onMouseMove={moveMouse} className={"auth auth-" + pathname.slice(1)}>
+    <main ref={page} onMouseMove={двигатьМышь} className={"auth auth-" + pathname.slice(1)}>
       <div className="scene">
         <picture>
           <source media="(max-width: 767px)" srcSet={phone.src} />

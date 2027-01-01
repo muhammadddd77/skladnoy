@@ -1,21 +1,21 @@
 import { Suspense } from "react";
 import type { Movement } from "../../shared/api/types";
-import { showDateTime, showQty } from "../../shared/lib/format";
+import { показатьДатуИВремя, показатьКоличество } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import MoreButton from "../../shared/ui/MoreButton";
-import { getMovements } from "./actions";
+import { взятьДвижения } from "./actions";
 
 type Props = {
   id: string;
   pages: number;
 };
 
-function isPlus(item: Movement) {
+function этоПлюс(item: Movement) {
   return item.type === "RECEIPT" || item.type === "RETURN";
 }
 
-function getText(item: Movement) {
+function взятьТекст(item: Movement) {
   if (item.type === "RECEIPT") return "Приход, партия " + item.batchNumber;
   if (item.type === "TRANSFER") return "Передача → " + item.to;
   if (item.type === "ORDER") return "Заказ оптовика";
@@ -23,13 +23,13 @@ function getText(item: Movement) {
   return "Возврат, " + item.to;
 }
 
-function showChange(item: Movement) {
-  if (isPlus(item)) return "+" + showQty(item.quantity);
-  return "−" + showQty(item.quantity);
+function показатьИзменение(item: Movement) {
+  if (этоПлюс(item)) return "+" + показатьКоличество(item.quantity);
+  return "−" + показатьКоличество(item.quantity);
 }
 
 async function MovementList({ id, pages }: Props) {
-  const { data, error } = await getMovements(id, pages);
+  const { data, error } = await взятьДвижения(id, pages);
 
   if (!data) return <ErrorBox text={error} />;
   if (data.items.length === 0) return <p className="text-gray">Движений пока нет</p>;
@@ -47,9 +47,9 @@ async function MovementList({ id, pages }: Props) {
         <tbody>
           {data.items.map((item) => (
             <tr key={item.id}>
-              <td className="text-gray">{showDateTime(item.createdAt)}</td>
-              <td className="left">{getText(item)}</td>
-              <td className={isPlus(item) ? "text-plus" : ""}>{showChange(item)}</td>
+              <td className="text-gray">{показатьДатуИВремя(item.createdAt)}</td>
+              <td className="left">{взятьТекст(item)}</td>
+              <td className={этоПлюс(item) ? "text-plus" : ""}>{показатьИзменение(item)}</td>
             </tr>
           ))}
         </tbody>

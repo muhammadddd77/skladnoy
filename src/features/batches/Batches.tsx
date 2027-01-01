@@ -1,11 +1,12 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { showMoney } from "../../shared/lib/format";
+import { показатьДеньги } from "../../shared/lib/format";
+import { взятьСумму } from "../../shared/lib/getSum";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
 import { ProductMovements } from "../products";
-import { getBatches } from "./actions";
+import { взятьПартии } from "./actions";
 import BatchFilters from "./BatchFilters";
 import BatchTable from "./BatchTable";
 
@@ -19,23 +20,23 @@ type ListProps = {
 type Props = ListProps & { pages: number };
 
 async function BatchFacts() {
-  const { data } = await getBatches("", "", "");
+  const { data } = await взятьПартии("", "", "");
 
   if (!data) return;
 
   const live = data.filter((batch) => batch.warehouseQty > 0);
-  const total = live.reduce((sum, batch) => sum + batch.warehouseQty * batch.unitCost, 0);
+  const total = взятьСумму(live.map((batch) => batch.warehouseQty * batch.unitCost));
 
   return (
     <dl className="hall-facts">
       <div><dt>Партий на складе</dt><dd>{live.length}</dd></div>
-      <div><dt>Товара на сумму</dt><dd>{showMoney(total)}</dd></div>
+      <div><dt>Товара на сумму</dt><dd>{показатьДеньги(total)}</dd></div>
     </dl>
   );
 }
 
 async function BatchList({ product, from, to, all }: ListProps) {
-  const { data, error } = await getBatches(product, from, to);
+  const { data, error } = await взятьПартии(product, from, to);
 
   if (!data) return <ErrorBox text={error} />;
   if (data.length === 0) return <p className="text-gray">Партий не нашли. Они появляются после прихода.</p>;

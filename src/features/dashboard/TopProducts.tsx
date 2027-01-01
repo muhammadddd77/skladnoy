@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { Answer, Dashboard } from "../../shared/api/types";
-import { showDollars, showQty } from "../../shared/lib/format";
+import { показатьДоллары, показатьКоличество } from "../../shared/lib/format";
+import { взятьГлавную } from "./actions";
 
-export default async function TopProducts({ answer }: { answer: Promise<Answer<Dashboard>> }) {
-  const { data } = await answer;
+export default async function TopProducts({ month }: { month: string }) {
+  const { data } = await взятьГлавную(month);
 
   if (!data) return null;
 
@@ -22,8 +22,8 @@ export default async function TopProducts({ answer }: { answer: Promise<Answer<D
         {products.map((item) => (
           <Link key={item.product.id} href={"/products/" + item.product.id} className="top-product">
             <span>{item.product.name}</span>
-            <span>{showDollars(item.sum)}</span>
-            <span className="text-sm text-gray">{showQty(item.quantity)}</span>
+            <span>{показатьДоллары(item.sum)}</span>
+            <span className="text-sm text-gray">{показатьКоличество(item.quantity)}</span>
             <progress value={item.sum} max={products[0].sum} aria-hidden="true" />
           </Link>
         ))}

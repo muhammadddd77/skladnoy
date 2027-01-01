@@ -1,32 +1,33 @@
 import { Suspense } from "react";
 import { LinkIcon, PlusIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { showMoney } from "../../shared/lib/format";
+import { показатьДеньги } from "../../shared/lib/format";
+import { взятьСумму } from "../../shared/lib/getSum";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import Search from "../../shared/ui/Search";
-import { getWholesalers } from "./actions";
+import { взятьОптовиков } from "./actions";
 import WholesalerButton from "./WholesalerButton";
 import WholesalerTable from "./WholesalerTable";
 
 async function WholesalerFacts() {
-  const { data } = await getWholesalers();
+  const { data } = await взятьОптовиков();
 
   if (!data) return;
 
-  const debt = data.reduce((sum, item) => sum + item.debt, 0);
+  const debt = взятьСумму(data.map((item) => item.debt));
 
   return (
     <dl className="hall-facts">
-      <div><dt>Нам должны</dt><dd>{showMoney(debt)}</dd></div>
+      <div><dt>Нам должны</dt><dd>{показатьДеньги(debt)}</dd></div>
       <div><dt>С долгом</dt><dd>{data.filter((item) => item.debt > 0).length} из {data.length}</dd></div>
     </dl>
   );
 }
 
 async function WholesalerList({ search }: { search: string }) {
-  const { data, error } = await getWholesalers(search);
+  const { data, error } = await взятьОптовиков(search);
 
   if (!data) return <div className="panel"><ErrorBox text={error} /></div>;
   if (data.length === 0 && search) return <p className="panel text-gray">Никого не нашли. Проверьте имя или телефон.</p>;

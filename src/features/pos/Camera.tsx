@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useRef } from "react";
-import { readQr } from "./readQr";
+import { прочитатьQr } from "./readQr";
 
 type Props = {
   onCode: (code: string) => void;
@@ -18,24 +18,24 @@ export default function Camera({ onCode, onFail }: Props) {
     let lastCode = "";
     let lastTime = 0;
 
-    async function openCamera() {
+    async function открытьКамеру() {
       try {
         camera = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        if (isClosed) return stopCamera();
+        if (isClosed) return остановитьКамеру();
         if (video.current) video.current.srcObject = camera;
       } catch {
         if (!isClosed) sendFail();
       }
     }
 
-    function stopCamera() {
+    function остановитьКамеру() {
       camera?.getTracks().forEach((track) => track.stop());
     }
 
-    function lookForCode() {
+    function искатьКод() {
       if (!video.current) return;
 
-      const code = readQr(canvas, video.current, video.current.videoWidth, video.current.videoHeight);
+      const code = прочитатьQr(canvas, video.current, video.current.videoWidth, video.current.videoHeight);
       if (!code) return;
 
       const isNew = code !== lastCode || Date.now() - lastTime > 1500;
@@ -45,20 +45,20 @@ export default function Camera({ onCode, onFail }: Props) {
       if (isNew) sendCode(code);
     }
 
-    openCamera();
-    const timer = setInterval(lookForCode, 200);
+    открытьКамеру();
+    const timer = setInterval(искатьКод, 200);
 
     return () => {
       isClosed = true;
       clearInterval(timer);
-      stopCamera();
+      остановитьКамеру();
     };
   }, []);
 
   return (
-    <div className="relative mb-4 aspect-square max-h-[50svh] w-full overflow-hidden rounded-2xl bg-black">
+    <div className="camera">
       <video ref={video} autoPlay muted playsInline className="size-full object-cover" />
-      <div className="absolute inset-[18%] rounded-2xl border-3 border-[#fff3e6] shadow-[0_0_0_999px_#05080b66]" />
+      <div className="camera-frame" />
     </div>
   );
 }

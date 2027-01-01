@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { ArrowLeftIcon, LinkIcon, PencilSimpleIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
-import { showMoney } from "../../shared/lib/format";
-import { showPhone } from "../../shared/lib/phone";
+import { показатьДеньги } from "../../shared/lib/format";
+import { показатьТелефон } from "../../shared/lib/phone";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import { MailButton, MessageButtons } from "../mail";
-import { getWholesaler } from "./actions";
-import { getDebtMessage } from "./getMailText";
+import { взятьОптовика } from "./actions";
+import { взятьСообщениеОДолге } from "./getMailText";
 import History from "./History";
 import PaymentForm from "./PaymentForm";
 import WholesalerButton from "./WholesalerButton";
@@ -21,7 +21,7 @@ type Props = {
 };
 
 async function WholesalerInfo({ id, pages }: Props) {
-  const { data, error, code } = await getWholesaler(id);
+  const { data, error, code } = await взятьОптовика(id);
 
   if (!data) return <>{back}<div className="panel"><ErrorBox text={error} code={code} /></div></>;
 
@@ -33,7 +33,7 @@ async function WholesalerInfo({ id, pages }: Props) {
           <div>
             <h1>{data.name}</h1>
             <p>{[data.shopName, data.city, data.address].filter(Boolean).join(", ")}</p>
-            <p><a href={"tel:" + data.phone}>{showPhone(data.phone)}</a></p>
+            <p><a href={"tel:" + data.phone}>{показатьТелефон(data.phone)}</a></p>
             <div className="page-buttons mt-4"><MessageButtons phone={data.phone} text={"Здравствуйте, " + data.name + "!"} /></div>
           </div>
           <div className="page-buttons">
@@ -50,14 +50,14 @@ async function WholesalerInfo({ id, pages }: Props) {
           <Suspense fallback={<Loading />}><History id={id} name={data.name} debt={data.debt} pages={pages} /></Suspense>
         </section>
 
-        <aside className="panel total max-[1399px]:-order-1">
+        <aside className="panel total total-first">
           {data.debt > 0 && <h2>Должен</h2>}
-          <p className="total-money">{data.debt > 0 ? showMoney(data.debt) : "Долга нет"}</p>
+          <p className="total-money">{data.debt > 0 ? показатьДеньги(data.debt) : "Долга нет"}</p>
 
           {data.shippedTotal > 0 && (
             <dl className="facts">
-              <div><dt>Отгружено</dt><dd>{showMoney(data.shippedTotal)}</dd></div>
-              <div><dt>Оплачено</dt><dd>{showMoney(data.paidTotal)}</dd></div>
+              <div><dt>Отгружено</dt><dd>{показатьДеньги(data.shippedTotal)}</dd></div>
+              <div><dt>Оплачено</dt><dd>{показатьДеньги(data.paidTotal)}</dd></div>
               <div><dt>Заказов</dt><dd>{data.ordersCount}</dd></div>
             </dl>
           )}
@@ -66,7 +66,7 @@ async function WholesalerInfo({ id, pages }: Props) {
           {data.debt > 0 && (
             <>
               <h2 className="mt-6">Напомнить о долге</h2>
-              <MessageButtons phone={data.phone} text={getDebtMessage(data.name, data.debt)} />
+              <MessageButtons phone={data.phone} text={взятьСообщениеОДолге(data.name, data.debt)} />
             </>
           )}
         </aside>

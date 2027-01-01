@@ -1,6 +1,6 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { ReceiptDetails } from "../../shared/api/types";
-import { showDate, showMoney, showQty } from "../../shared/lib/format";
+import { показатьДату, показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 import { styles } from "./styles";
 
 export default function ReceiptPdf({ receipt }: { receipt: ReceiptDetails }) {
@@ -9,7 +9,7 @@ export default function ReceiptPdf({ receipt }: { receipt: ReceiptDetails }) {
       <Page size="A4" style={styles.page}>
         <View style={styles.top}>
           <Text style={styles.bold}>Склад и продажи</Text>
-          <Text>{showDate(receipt.date)}</Text>
+          <Text>{показатьДату(receipt.date)}</Text>
         </View>
 
         <Text style={styles.title}>Приход {receipt.number}</Text>
@@ -26,26 +26,26 @@ export default function ReceiptPdf({ receipt }: { receipt: ReceiptDetails }) {
           <View key={batch.id} style={styles.row} wrap={false}>
             <Text style={styles.name}>{batch.product.name}</Text>
             <Text style={styles.cell}>{batch.number}</Text>
-            <Text style={styles.cell}>{showQty(batch.quantity)}</Text>
-            <Text style={styles.cell}>{showMoney(batch.purchasePrice)}</Text>
-            <Text style={[styles.cell, styles.bold]}>{showMoney(batch.unitCost)}</Text>
+            <Text style={styles.cell}>{показатьКоличество(batch.quantity)}</Text>
+            <Text style={styles.cell}>{показатьДеньги(batch.purchasePrice)}</Text>
+            <Text style={[styles.cell, styles.bold]}>{показатьДеньги(batch.unitCost)}</Text>
           </View>
         ))}
 
         <View style={styles.totals}>
           <View style={styles.total}>
             <Text>Закупка</Text>
-            <Text>{showMoney(receipt.purchaseTotal)}</Text>
+            <Text>{показатьДеньги(receipt.purchaseTotal)}</Text>
           </View>
           {receipt.expenses.map((item, index) => (
             <View key={index} style={styles.total}>
               <Text style={styles.name}>{item.name}</Text>
-              <Text>{showMoney(item.amount)}</Text>
+              <Text>{показатьДеньги(item.amount)}</Text>
             </View>
           ))}
           <View style={[styles.total, styles.bold]}>
             <Text>Себестоимость</Text>
-            <Text>{showMoney(receipt.total)}</Text>
+            <Text>{показатьДеньги(receipt.total)}</Text>
           </View>
         </View>
       </Page>

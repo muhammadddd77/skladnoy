@@ -17,9 +17,9 @@ export default function LinkTerms({ days, register }: Props) {
   return (
     <fieldset className="mb-6">
       <legend className="h-6 text-sm text-gray">Сколько действует</legend>
-      <div className="grid h-11 grid-cols-4 rounded-xl bg-field p-1">
+      <div className="link-terms">
         {terms.map((term) => (
-          <label key={term.text} className="grid cursor-pointer place-items-center rounded-lg text-[13px] font-medium whitespace-nowrap text-gray transition hover:text-text has-checked:bg-(--chosen) has-checked:text-text has-focus-visible:outline-2 has-focus-visible:outline-sand">
+          <label key={term.text}>
             <input type="radio" value={term.days} defaultChecked={term.days === days} className="sr-only" {...register("days")} />
             {term.text}
           </label>

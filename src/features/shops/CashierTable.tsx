@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Cashier } from "../../shared/api/types";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Badge from "../../shared/ui/Badge";
 import Confirm from "../../shared/ui/Confirm";
-import { patchCashier } from "./actions";
+import { обновитьКассира } from "./actions";
 import CashierButton from "./CashierButton";
 
 export default function CashierTable({ cashiers }: { cashiers: Cashier[] }) {
@@ -15,21 +15,21 @@ export default function CashierTable({ cashiers }: { cashiers: Cashier[] }) {
   const [isSaving, setIsSaving] = useState(false);
   const [errorText, setErrorText] = useState("");
 
-  async function saveAccess(cashier: Cashier) {
+  async function сохранитьДоступ(cashier: Cashier) {
     setChosen(null);
     setErrorText("");
     setIsSaving(true);
 
-    const { data, error } = await send(patchCashier(cashier.id, { isActive: !cashier.isActive }));
+    const { data, error } = await отправить(обновитьКассира(cashier.id, { isActive: !cashier.isActive }));
 
     if (data) showToast(data.isActive ? "Доступ включён" : "Доступ отключён", data.name);
     setErrorText(error || "");
     setIsSaving(false);
   }
 
-  function changeAccess(cashier: Cashier) {
+  function поменятьДоступ(cashier: Cashier) {
     if (cashier.isActive) setChosen(cashier);
-    else saveAccess(cashier);
+    else сохранитьДоступ(cashier);
   }
 
   return (
@@ -56,7 +56,7 @@ export default function CashierTable({ cashiers }: { cashiers: Cashier[] }) {
               <td className="wide">
                 <div className="list-buttons">
                   <CashierButton cashier={cashier}>Изменить</CashierButton>
-                  <button onClick={() => changeAccess(cashier)} disabled={isSaving} className="button-dark">{cashier.isActive ? "Отключить" : "Включить"}</button>
+                  <button onClick={() => поменятьДоступ(cashier)} disabled={isSaving} className="button-dark">{cashier.isActive ? "Отключить" : "Включить"}</button>
                 </div>
               </td>
             </tr>
@@ -64,7 +64,7 @@ export default function CashierTable({ cashiers }: { cashiers: Cashier[] }) {
         </tbody>
       </table>
 
-      {chosen && <Confirm title="Отключить кассира?" text={chosen.name + " больше не сможет войти в кассу. Все продажи останутся."} button="Отключить" onConfirm={() => saveAccess(chosen)} onClose={() => setChosen(null)} />}
+      {chosen && <Confirm title="Отключить кассира?" text={chosen.name + " больше не сможет войти в кассу. Все продажи останутся."} button="Отключить" onConfirm={() => сохранитьДоступ(chosen)} onClose={() => setChosen(null)} />}
     </>
   );
 }

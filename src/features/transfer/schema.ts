@@ -1,6 +1,12 @@
 import { z } from "zod";
-import { showQty } from "../../shared/lib/format";
-import { getNumber } from "../../shared/lib/numbers";
+import { показатьКоличество } from "../../shared/lib/format";
+import { взятьЧисло } from "../../shared/lib/numbers";
+
+function взятьОшибкуКоличества(quantity: number, warehouseQty: number) {
+  if (quantity > warehouseQty) return "Есть только " + показатьКоличество(warehouseQty);
+  if (!Number.isInteger(quantity) || quantity < 1) return "Целое число от 1";
+  return "";
+}
 
 const item = z
   .object({
@@ -8,14 +14,10 @@ const item = z
     name: z.string(),
     price: z.number(),
     warehouseQty: z.number(),
-    quantity: z.string().transform(getNumber),
+    quantity: z.string().transform(взятьЧисло),
   })
-  .superRefine(({ quantity, warehouseQty }, context) => {
-    let message = "";
-
-    if (!Number.isInteger(quantity) || quantity < 1) message = "Целое число от 1";
-    if (quantity > warehouseQty) message = "Есть только " + showQty(warehouseQty);
-
+  .superRefine((data, context) => {
+    const message = взятьОшибкуКоличества(data.quantity, data.warehouseQty);
     if (message) context.addIssue({ code: "custom", path: ["quantity"], message });
   });
 
@@ -24,5 +26,6 @@ export const transferSchema = z.object({
   items: z.array(item).min(1, "Добавьте товар"),
 });
 
+export type TransferItem = z.input<typeof item>;
 export type TransferForm = z.input<typeof transferSchema>;
 export type TransferData = z.output<typeof transferSchema>;

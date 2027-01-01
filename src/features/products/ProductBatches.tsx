@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { Batch } from "../../shared/api/types";
-import { showDate, showMoney, showQty } from "../../shared/lib/format";
+import { показатьДату, показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 
 export default function ProductBatches({ batches }: { batches: Batch[] }) {
   const [showAll, setShowAll] = useState(false);
@@ -35,10 +35,10 @@ export default function ProductBatches({ batches }: { batches: Batch[] }) {
             {list.map((batch) => (
               <tr key={batch.id}>
                 <td className="font-medium">{batch.number}</td>
-                <td data-label="Дата прихода" className="words">{showDate(batch.date)}</td>
-                <td data-label="Пришло">{showQty(batch.quantity)}</td>
-                <td data-label="Осталось">{batch.warehouseQty > 0 ? showQty(batch.warehouseQty) : "Кончилась на складе"}</td>
-                <td data-label="Реальная цена">{showMoney(batch.unitCost)}</td>
+                <td data-label="Дата прихода" className="words">{показатьДату(batch.date)}</td>
+                <td data-label="Пришло">{показатьКоличество(batch.quantity)}</td>
+                <td data-label="Осталось">{batch.warehouseQty > 0 ? показатьКоличество(batch.warehouseQty) : "Кончилась на складе"}</td>
+                <td data-label="Реальная цена">{показатьДеньги(batch.unitCost)}</td>
               </tr>
             ))}
           </tbody>

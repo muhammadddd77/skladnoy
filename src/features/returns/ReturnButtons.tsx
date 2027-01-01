@@ -1,22 +1,23 @@
 "use client";
 
 import { useState } from "react";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { ReturnRequest } from "../../shared/api/types";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
-import { approveReturn, rejectReturn } from "./actions";
+import { разрешитьВозврат, отказатьВВозврате } from "./actions";
 
 export default function ReturnButtons({ item }: { item: ReturnRequest }) {
   const showToast = useToastStore((state) => state.showToast);
   const [isSending, setIsSending] = useState(false);
   const [errorText, setErrorText] = useState("");
 
-  async function decide(isApproved: boolean) {
+  async function решить(isApproved: boolean) {
     setErrorText("");
     setIsSending(true);
 
-    const { data, error, code } = await send(isApproved ? approveReturn(item.id) : rejectReturn(item.id));
+    const sendAnswer = isApproved ? разрешитьВозврат : отказатьВВозврате;
+    const { data, error, code } = await отправить(sendAnswer(item.id));
     setIsSending(false);
 
     if (code === "INVALID_STATUS") return showToast("Возврат уже решён", item.product.name);
@@ -29,8 +30,8 @@ export default function ReturnButtons({ item }: { item: ReturnRequest }) {
   return (
     <div>
       <div className="flex gap-2">
-        <button onClick={() => decide(false)} disabled={isSending} className="button-dark flex-1 justify-center">Отказать</button>
-        <Button onClick={() => decide(true)} disabled={isSending} className="flex-1">Разрешить</Button>
+        <button onClick={() => решить(false)} disabled={isSending} className="button-dark flex-1 justify-center">Отказать</button>
+        <Button onClick={() => решить(true)} disabled={isSending} className="flex-1">Разрешить</Button>
       </div>
       {errorText && <p role="alert" className="mt-2 text-sm text-error">{errorText}</p>}
     </div>

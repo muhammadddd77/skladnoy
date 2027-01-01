@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { renderToBuffer } from "@react-pdf/renderer";
 import type { DocumentProps } from "@react-pdf/renderer";
 
-export async function downloadPdf(page: ReactElement<DocumentProps>, name: string) {
+export async function скачатьПдф(page: ReactElement<DocumentProps>, name: string) {
   const file = await renderToBuffer(page);
 
   return new Response(new Uint8Array(file), {

@@ -1,0 +1,249 @@
+.order-page {
+  position: relative;
+  isolation: isolate;
+  max-width: 1240px;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: 24px 24px 112px;
+}
+.order-page .hall {
+  display: block;
+}
+.order-page .hall-photo {
+  right: calc(50% - 50vw);
+  left: calc(50% - 50vw);
+}
+
+.order-theme {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  z-index: 5;
+}
+
+.order-top {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 180px;
+  margin-bottom: 32px;
+}
+.order-page .order-top h1 {
+  max-width: none;
+}
+
+.order-error {
+  max-width: 520px;
+  margin: 160px auto 0;
+  padding: 32px 24px;
+}
+.order-page .hall .order-error h1 {
+  margin-bottom: 8px;
+  padding-top: 0;
+  font-size: 24px;
+  line-height: 36px;
+}
+
+.order-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 24px;
+  align-items: start;
+}
+
+.order-paper {
+  position: sticky;
+  top: 24px;
+  scroll-margin-top: 16px;
+}
+
+.order-bar {
+  transition: translate 0.3s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.order-line {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  transition: 0.5s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.order-button {
+  width: 100%;
+  height: 48px;
+  font-size: 16px;
+}
+
+.order-film {
+  width: 100%;
+  margin-bottom: 20px;
+  border-radius: 16px;
+  object-fit: cover;
+  aspect-ratio: 16 / 9;
+}
+
+.price-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel);
+  transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.price-card-chosen {
+  border-color: var(--color-shops);
+  box-shadow: 0 0 0 1px var(--color-shops);
+}
+
+.price-photo {
+  position: relative;
+  overflow: hidden;
+  background: #b5aca0;
+  aspect-ratio: 1;
+}
+.price-photo img {
+  object-fit: cover;
+  transition: 0.7s cubic-bezier(0, 0, 0.2, 1);
+}
+.price-photo figcaption {
+  position: absolute;
+  bottom: 16px;
+  left: 20px;
+  color: #1b232a;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.price-count {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: #8a4f18;
+  color: #fff3e6;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: 0.3s cubic-bezier(0, 0, 0.2, 1);
+}
+
+.price-buttons {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--input);
+}
+.price-buttons:focus-within {
+  border-color: var(--color-sand);
+}
+.price-buttons input {
+  width: 64px;
+  height: 44px;
+  outline: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 28px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.price-buttons button {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  transition: 0.15s;
+}
+.price-buttons button:active {
+  scale: 0.9;
+}
+.price-buttons button:disabled {
+  opacity: 0.4;
+}
+
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  overflow: hidden;
+  background: #0b1015;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s 2.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.opening .hall-stage {
+  right: min(0px, calc(50vw - 75svh));
+  width: max(100%, 250svh);
+  animation-duration: 3s;
+}
+.opening .boxes i {
+  animation-duration: 0.9s;
+}
+.opening p {
+  position: absolute;
+  inset: 0;
+  padding: 12vh 24px 0;
+  background: linear-gradient(rgb(7 10 14 / 0.8), transparent 50%);
+  color: #fff3e6;
+  font-family: var(--font-title);
+  font-size: clamp(26px, 4vw, 52px);
+  line-height: 1.25;
+  text-align: center;
+}
+
+@starting-style {
+  .order-bar {
+    translate: 0 100%;
+  }
+  .order-line {
+    opacity: 0;
+    translate: -24px 0;
+  }
+  .price-count {
+    opacity: 0;
+    scale: 0.5;
+  }
+  .opening {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .price-card:hover .price-photo img {
+    scale: 1.04;
+  }
+  .price-buttons button:hover {
+    background: var(--hover);
+  }
+}
+
+@media (max-width: 1023px) {
+  .order-columns {
+    grid-template-columns: none;
+  }
+  .order-paper {
+    position: static;
+  }
+}
+
+@media (max-width: 767px) {
+  .order-page {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+  .order-theme {
+    right: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening,
+  .order-film {
+    display: none;
+  }
+  .order-line,
+  .price-photo img {
+    transition: none;
+  }
+}

@@ -2,15 +2,15 @@ import { Suspense } from "react";
 import { PlusIcon, UserPlusIcon } from "@phosphor-icons/react/ssr";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
-import { getCashiers, getShops } from "./actions";
+import { взятьКассиров, взятьМагазины } from "./actions";
 import CashierButton from "./CashierButton";
 import CashierTable from "./CashierTable";
 import ShopButton from "./ShopButton";
 import ShopCard from "./ShopCard";
 
 async function ShopList() {
-  const { data, error } = await getShops();
-  const { data: cashiers } = await getCashiers();
+  const { data, error } = await взятьМагазины();
+  const { data: cashiers } = await взятьКассиров();
 
   if (!data) return <div className="panel"><ErrorBox text={error} /></div>;
   if (data.length === 0) return <p className="panel text-gray">Магазинов пока нет. Добавьте первый, чтобы отправить туда товар.</p>;
@@ -19,7 +19,7 @@ async function ShopList() {
 }
 
 async function CashierList() {
-  const { data, error } = await getCashiers();
+  const { data, error } = await взятьКассиров();
 
   if (!data) return <ErrorBox text={error} />;
   if (data.length === 0) return <p className="text-gray">Кассиров пока нет. Добавьте первого, и он сможет войти в кассу.</p>;

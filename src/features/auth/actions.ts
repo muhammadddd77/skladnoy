@@ -3,17 +3,17 @@
 import { cookies, headers } from "next/headers";
 import { api } from "../../shared/api/api";
 import { cookieSettings, tokenSettings } from "../../shared/api/cookieSettings";
-import { getError } from "../../shared/api/getError";
+import { взятьОшибку } from "../../shared/api/getError";
 import type { Answer, AuthResponse, User } from "../../shared/api/types";
-import { isInternet } from "../../shared/lib/isInternet";
+import { этоИнтернет } from "../../shared/lib/isInternet";
 import type { LoginData } from "./schema";
 
-export async function login(form: LoginData): Promise<Answer<User>> {
+export async function войти(form: LoginData): Promise<Answer<User>> {
   try {
     const { data } = await api.post<AuthResponse>("/auth/login", form);
     const host = (await headers()).get("host") || "";
 
-    if (isInternet(host) && data.user.role === "ADMIN") return { error: "Владелец входит только на своём компьютере" };
+    if (этоИнтернет(host) && data.user.role === "ADMIN") return { error: "Владелец входит только на своём компьютере" };
 
     const store = await cookies();
 
@@ -23,11 +23,11 @@ export async function login(form: LoginData): Promise<Answer<User>> {
 
     return { data: data.user };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function logout() {
+export async function выйти() {
   try {
     const store = await cookies();
     await api.post("/auth/logout", { refreshToken: store.get("refreshToken")?.value });

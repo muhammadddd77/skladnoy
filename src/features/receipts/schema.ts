@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { getToday } from "../../shared/lib/format";
-import { getNumber } from "../../shared/lib/numbers";
+import { взятьСегодня } from "../../shared/lib/format";
+import { взятьЧисло } from "../../shared/lib/numbers";
 
-const number = z.string().transform(getNumber);
+const number = z.string().transform(взятьЧисло);
 const quantity = z.number("Введите число").int("Только целое число").min(1, "Не меньше 1").max(1000000, "Не больше 1 000 000");
 const money = z.number("Введите число").min(0, "Не меньше нуля").max(1000000, "Не больше 1 000 000").multipleOf(0.01, "Две цифры после запятой");
 
@@ -26,11 +26,13 @@ export const receiptSchema = z.object({
   date: z
     .string()
     .min(1, "Выберите дату")
-    .refine((date) => date <= getToday(), "Дата не может быть в будущем")
+    .refine((date) => date <= взятьСегодня(), "Дата не может быть в будущем")
     .refine((date) => date >= "2000-01-01", "Проверьте год"),
   items: z.array(item).min(1, "Добавьте хотя бы один товар"),
   expenses: z.array(expense),
 });
 
+export type ReceiptItem = z.input<typeof item>;
+export type ReceiptExpense = z.input<typeof expense>;
 export type ReceiptForm = z.input<typeof receiptSchema>;
 export type ReceiptData = z.output<typeof receiptSchema>;

@@ -1,13 +1,13 @@
 import { MapPinIcon, StorefrontIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Shop } from "../../shared/api/types";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
 import Input from "../../shared/ui/Input";
 import Modal from "../../shared/ui/Modal";
-import { patchShop, postShop } from "./actions";
+import { обновитьМагазин, создатьМагазин } from "./actions";
 import { shopSchema } from "./schema";
 import type { ShopData } from "./schema";
 
@@ -24,8 +24,8 @@ export default function ShopForm({ shop, onClose }: Props) {
     defaultValues: { name: shop?.name || "", address: shop?.address || "" },
   });
 
-  async function saveShop(form: ShopData) {
-    const { data, error } = await send(shop ? patchShop(shop.id, form) : postShop(form));
+  async function сохранитьМагазин(form: ShopData) {
+    const { data, error } = await отправить(shop ? обновитьМагазин(shop.id, form) : создатьМагазин(form));
     if (!data) return setError("root", { message: error });
 
     showToast(shop ? "Изменения сохранены" : "Магазин открыт", data.name);
@@ -34,7 +34,7 @@ export default function ShopForm({ shop, onClose }: Props) {
 
   return (
     <Modal title={shop ? "Изменить магазин" : "Новый магазин"} onClose={onClose}>
-      <form onSubmit={handleSubmit(saveShop)} noValidate autoComplete="off">
+      <form onSubmit={handleSubmit(сохранитьМагазин)} noValidate autoComplete="off">
         <Input label="Название" icon={<StorefrontIcon />} placeholder="Магазин «Центр»" error={errors.name?.message} {...register("name")} />
         <Input label="Адрес, если есть" icon={<MapPinIcon />} placeholder="Душанбе, проспект Рудаки" error={errors.address?.message} {...register("address")} />
 

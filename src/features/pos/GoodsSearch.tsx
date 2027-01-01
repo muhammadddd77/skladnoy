@@ -12,24 +12,24 @@ export default function GoodsSearch({ search, onSearch, onEnter }: Props) {
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    function focusSearch(event: KeyboardEvent) {
+    function перейтиВПоиск(event: KeyboardEvent) {
       if (event.code !== "Slash" || document.activeElement?.tagName === "INPUT") return;
 
       event.preventDefault();
       input.current?.focus();
     }
 
-    document.addEventListener("keydown", focusSearch);
-    return () => document.removeEventListener("keydown", focusSearch);
+    document.addEventListener("keydown", перейтиВПоиск);
+    return () => document.removeEventListener("keydown", перейтиВПоиск);
   }, []);
 
-  function enter(event: FormEvent) {
+  function нажатьВвод(event: FormEvent) {
     event.preventDefault();
     onEnter();
   }
 
   return (
-    <form onSubmit={enter} className="min-w-0 flex-1">
+    <form onSubmit={нажатьВвод} className="min-w-0 flex-1">
       <label className="field">
         <MagnifyingGlassIcon />
         <input ref={input} type="search" value={search} onChange={(event) => onSearch(event.target.value)} maxLength={100} placeholder="Название или код" aria-label="Название или код" />

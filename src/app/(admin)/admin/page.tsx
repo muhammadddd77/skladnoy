@@ -1,6 +1,6 @@
 import { Admin } from "../../../features/admin";
-import { getUser } from "../../../features/auth/getUser";
+import { взятьЧеловека } from "../../../features/auth/getUser";
 
 export default async function Page() {
-  return <Admin user={await getUser()} />;
+  return <Admin user={await взятьЧеловека()} />;
 }

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Shipment } from "../../shared/api/types";
-import { showDateTime, showMoney } from "../../shared/lib/format";
+import { показатьДатуИВремя, показатьДеньги } from "../../shared/lib/format";
 
 export default function ShipmentTable({ shipments }: { shipments: Shipment[] }) {
   return (
@@ -17,11 +17,11 @@ export default function ShipmentTable({ shipments }: { shipments: Shipment[] }) 
       <tbody>
         {shipments.map((shipment) => (
           <tr key={shipment.id}>
-            <td className="left max-md:!col-span-1"><Link href={"/shipments/" + shipment.id} className="product-link">{shipment.number}</Link></td>
-            <td className="words max-md:order-2">{shipment.recipient.name}</td>
-            <td className="words max-md:order-3 max-md:text-sm max-md:text-gray">{showDateTime(shipment.createdAt)}</td>
-            <td className="max-md:hidden">{shipment.itemsCount}</td>
-            <td className="font-medium max-md:order-1 max-md:!text-right">{showMoney(shipment.total)}</td>
+            <td className="left"><Link href={"/shipments/" + shipment.id} className="product-link">{shipment.number}</Link></td>
+            <td className="words phone-2">{shipment.recipient.name}</td>
+            <td className="words phone-3 phone-small">{показатьДатуИВремя(shipment.createdAt)}</td>
+            <td className="phone-hide">{shipment.itemsCount}</td>
+            <td className="font-medium phone-1">{показатьДеньги(shipment.total)}</td>
           </tr>
         ))}
       </tbody>

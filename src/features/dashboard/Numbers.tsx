@@ -1,11 +1,11 @@
 import { ArrowRightIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { Dashboard } from "../../shared/api/types";
-import { showDollars } from "../../shared/lib/format";
+import { показатьДоллары } from "../../shared/lib/format";
 import Glass from "../../shared/ui/Glass";
 import Money from "./Money";
 
-function getColor(money: number) {
+function взятьЦвет(money: number) {
   if (money < 0) return "text-error";
   return "text-plus";
 }
@@ -21,7 +21,7 @@ export default function Numbers({ data }: { data: Dashboard }) {
     <>
       <section className="balance">
         <h2>Итог месяца</h2>
-        <p className={"balance-money " + getColor(balance)}><Money money={balance} withSign /></p>
+        <p className={"balance-money " + взятьЦвет(balance)}><Money money={balance} withSign /></p>
         <p>{text}</p>
       </section>
 
@@ -31,19 +31,19 @@ export default function Numbers({ data }: { data: Dashboard }) {
             <h2>Доходы</h2>
             <p className="number"><Money money={income.total} /></p>
             <progress value={income.total} max={max} aria-hidden="true" />
-            <p className="number-row">Магазины <span>{showDollars(income.shops)}</span></p>
-            <p className="number-row">Оптовики <span>{showDollars(income.wholesale)}</span></p>
+            <p className="number-row">Магазины <span>{показатьДоллары(income.shops)}</span></p>
+            <p className="number-row">Оптовики <span>{показатьДоллары(income.wholesale)}</span></p>
           </div>
           <div>
             <h2>Расходы</h2>
             <p className="number"><Money money={expenses.total} /></p>
             <progress value={expenses.total} max={max} aria-hidden="true" />
-            <p className="number-row">Закупка <span>{showDollars(expenses.purchases)}</span></p>
-            <p className="number-row">Дорога <span>{showDollars(expenses.receiptExpenses)}</span></p>
+            <p className="number-row">Закупка <span>{показатьДоллары(expenses.purchases)}</span></p>
+            <p className="number-row">Дорога <span>{показатьДоллары(expenses.receiptExpenses)}</span></p>
           </div>
           <div>
             <h2>Прибыль</h2>
-            <p className={"number " + getColor(profit)}><Money money={profit} withSign /></p>
+            <p className={"number " + взятьЦвет(profit)}><Money money={profit} withSign /></p>
             <p>Заработали на проданном товаре</p>
           </div>
           <Link href="/wholesalers" className="debt">

@@ -1,0 +1,60 @@
+.paper {
+  --color-text: #1b232a;
+  --color-sand: #743d08;
+  --color-error: #96231a;
+  --color-gray: #55616b;
+  --line: rgb(27 35 42 / 0.16);
+  --line-strong: rgb(27 35 42 / 0.32);
+  --input: rgb(255 255 255 / 0.5);
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--color-text);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 30px 70px rgb(0 0 0 / 0.45);
+  transform-origin: top;
+  transition: 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-property: opacity, transform, background-color;
+}
+
+.paper-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid;
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.paper-title {
+  font-family: var(--font-title);
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.paper-good {
+  color: #14703a;
+}
+
+.paper-error {
+  color: #a3341f;
+  font-size: 14px;
+  line-height: 20px;
+}
+.paper-error:not(:empty) {
+  margin-bottom: 12px;
+}
+
+@starting-style {
+  .paper {
+    opacity: 0;
+    transform: perspective(1400px) translateY(90px) rotateX(-38deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .paper {
+    transition: none;
+  }
+}

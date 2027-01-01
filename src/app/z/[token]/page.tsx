@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PublicOrder } from "../../../features/public-order";
-import { getTheme } from "../../../features/theme/getTheme";
+import { взятьТему } from "../../../features/theme/getTheme";
 
 export const metadata: Metadata = {
   title: "Ваш прайс",
@@ -11,5 +11,5 @@ export const metadata: Metadata = {
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  return <PublicOrder token={token} theme={await getTheme()} />;
+  return <PublicOrder token={token} theme={await взятьТему()} />;
 }

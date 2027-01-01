@@ -1,7 +1,7 @@
 import { cookies } from "next/headers";
 import type { User } from "../../shared/api/types";
 
-export async function getUser(): Promise<User | null> {
+export async function взятьЧеловека(): Promise<User | null> {
   const store = await cookies();
   const savedUser = store.get("user")?.value;
 

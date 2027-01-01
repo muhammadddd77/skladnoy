@@ -5,7 +5,7 @@ import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import MoreButton from "../../shared/ui/MoreButton";
 import Search from "../../shared/ui/Search";
-import { getProducts } from "./actions";
+import { взятьТовары } from "./actions";
 import ProductButton from "./ProductButton";
 import ProductRack from "./ProductRack";
 import ProductTable from "./ProductTable";
@@ -17,7 +17,7 @@ type Props = {
 };
 
 async function ProductList({ search, pages, newId }: Props) {
-  const { data, error } = await getProducts(search, pages);
+  const { data, error } = await взятьТовары(search, pages);
 
   if (!data) return <div className="panel"><ErrorBox text={error} /></div>;
   if (data.items.length === 0 && search) return <p className="panel text-gray">Ничего не нашли. Проверьте название или код.</p>;

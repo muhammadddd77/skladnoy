@@ -2,15 +2,15 @@ import { Suspense } from "react";
 import { ArrowRightIcon, SignOutIcon } from "@phosphor-icons/react/ssr";
 import Link from "next/link";
 import type { User } from "../../shared/api/types";
-import { getCurrentMonth } from "../../shared/lib/format";
+import { взятьЭтотМесяц } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import { ExitButton } from "../auth";
-import { getDashboard } from "../dashboard";
+import { взятьГлавную } from "../dashboard";
 
 async function Tasks() {
-  const { data, error } = await getDashboard(getCurrentMonth());
+  const { data, error } = await взятьГлавную(взятьЭтотМесяц());
 
   if (!data) return <ErrorBox text={error} />;
 

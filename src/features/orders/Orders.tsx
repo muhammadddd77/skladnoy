@@ -7,7 +7,7 @@ import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import MoreButton from "../../shared/ui/MoreButton";
 import Search from "../../shared/ui/Search";
-import { getOrders } from "./actions";
+import { взятьЗаказы } from "./actions";
 import OrderTable from "./OrderTable";
 
 type Props = {
@@ -27,7 +27,7 @@ const tabs: Tab[] = [
 ];
 
 async function OrderList({ tab, search, pages }: { tab: Tab; search: string; pages: number }) {
-  const { data, error } = await getOrders(tab.status);
+  const { data, error } = await взятьЗаказы(tab.status);
 
   if (!data) return <ErrorBox text={error} />;
 
@@ -46,8 +46,8 @@ async function OrderList({ tab, search, pages }: { tab: Tab; search: string; pag
 }
 
 async function OrderFacts() {
-  const { data: news } = await getOrders("NEW");
-  const { data: shipped } = await getOrders("SHIPPED");
+  const { data: news } = await взятьЗаказы("NEW");
+  const { data: shipped } = await взятьЗаказы("SHIPPED");
 
   if (!news || !shipped) return;
 
@@ -75,9 +75,9 @@ export default function Orders({ status, search, pages }: Props) {
       </Hall>
 
       <section className="panel">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 [&_.search]:!m-0 [&_.search]:w-full md:[&_.search]:w-72">
-          <div className="tabs max-w-full overflow-x-auto [scrollbar-width:none]">
-            {tabs.map((item) => <Link key={item.href} href={item.href} aria-current={item === tab && "page"} className="tab shrink-0">{item.text}</Link>)}
+        <div className="tabs-row">
+          <div className="tabs">
+            {tabs.map((item) => <Link key={item.href} href={item.href} aria-current={item === tab && "page"} className="tab">{item.text}</Link>)}
           </div>
           <Search label="Номер или оптовик" />
         </div>

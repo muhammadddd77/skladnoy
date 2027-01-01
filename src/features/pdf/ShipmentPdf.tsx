@@ -1,6 +1,6 @@
 import { Document, Page, Text, View } from "@react-pdf/renderer";
 import type { ShipmentDetails, Wholesaler } from "../../shared/api/types";
-import { showDate, showMoney, showQty } from "../../shared/lib/format";
+import { показатьДату, показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 import { styles } from "./styles";
 
 type Props = {
@@ -14,7 +14,7 @@ export default function ShipmentPdf({ shipment, wholesaler }: Props) {
       <Page size="A4" style={styles.page}>
         <View style={styles.top}>
           <Text style={styles.bold}>Склад и продажи</Text>
-          <Text>{showDate(shipment.createdAt)}</Text>
+          <Text>{показатьДату(shipment.createdAt)}</Text>
         </View>
 
         <Text style={styles.title}>Накладная {shipment.number}</Text>
@@ -42,9 +42,9 @@ export default function ShipmentPdf({ shipment, wholesaler }: Props) {
         {shipment.items.map((item) => (
           <View key={item.product.id} style={styles.row} wrap={false}>
             <Text style={styles.name}>{item.product.name}</Text>
-            <Text style={styles.cell}>{showQty(item.quantity)}</Text>
-            <Text style={styles.cell}>{showMoney(item.price)}</Text>
-            <Text style={styles.cell}>{showMoney(item.sum)}</Text>
+            <Text style={styles.cell}>{показатьКоличество(item.quantity)}</Text>
+            <Text style={styles.cell}>{показатьДеньги(item.price)}</Text>
+            <Text style={styles.cell}>{показатьДеньги(item.sum)}</Text>
           </View>
         ))}
 
@@ -52,7 +52,7 @@ export default function ShipmentPdf({ shipment, wholesaler }: Props) {
           <View style={styles.totals}>
             <View style={[styles.total, styles.bold]}>
               <Text>Итого</Text>
-              <Text>{showMoney(shipment.total)}</Text>
+              <Text>{показатьДеньги(shipment.total)}</Text>
             </View>
           </View>
 

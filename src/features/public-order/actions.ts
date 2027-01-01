@@ -1,27 +1,27 @@
 "use server";
 
 import { api } from "../../shared/api/api";
-import { getError } from "../../shared/api/getError";
+import { взятьОшибку } from "../../shared/api/getError";
 import type { Answer, PublicLink, PublicOrder, PublicOrderInput } from "../../shared/api/types";
 
-function getUrl(token: string) {
+function взятьАдрес(token: string) {
   return "/public/order-links/" + encodeURIComponent(token);
 }
 
-export async function getPublicLink(token: string): Promise<Answer<PublicLink>> {
+export async function взятьПрайс(token: string): Promise<Answer<PublicLink>> {
   try {
-    const { data } = await api.get<PublicLink>(getUrl(token));
+    const { data } = await api.get<PublicLink>(взятьАдрес(token));
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function postPublicOrder(token: string, order: PublicOrderInput): Promise<Answer<PublicOrder>> {
+export async function создатьЗаказ(token: string, order: PublicOrderInput): Promise<Answer<PublicOrder>> {
   try {
-    const { data } = await api.post<PublicOrder>(getUrl(token) + "/orders", order);
+    const { data } = await api.post<PublicOrder>(взятьАдрес(token) + "/orders", order);
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }

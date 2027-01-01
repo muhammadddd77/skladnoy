@@ -1,10 +1,10 @@
 import { Document, Page, Path, Svg, Text, View } from "@react-pdf/renderer";
 import type { Product } from "../../shared/api/types";
-import { getQr } from "../../shared/lib/getQr";
+import { взятьQr } from "../../shared/lib/getQr";
 import { styles } from "./styles";
 
 function Label({ product }: { product: Product }) {
-  const { path, size } = getQr(product.code);
+  const { path, size } = взятьQr(product.code);
 
   return (
     <View style={styles.label} wrap={false}>

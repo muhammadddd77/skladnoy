@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { logout } from "./actions";
+import { выйти } from "./actions";
 
 type Props = {
   className?: string;
@@ -9,13 +9,13 @@ type Props = {
 };
 
 export default function ExitButton({ className, children }: Props) {
-  async function exit() {
+  async function выйтиСейчас() {
     try {
-      await logout();
+      await выйти();
     } finally {
       window.location.replace("/logout");
     }
   }
 
-  return <button onClick={exit} className={className}>{children}</button>;
+  return <button onClick={выйтиСейчас} className={className}>{children}</button>;
 }

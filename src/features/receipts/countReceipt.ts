@@ -1,25 +1,26 @@
 import type { Batch } from "../../shared/api/types";
-import { getPlus } from "../../shared/lib/numbers";
-import type { ReceiptForm } from "./schema";
+import { взятьСумму } from "../../shared/lib/getSum";
+import { взятьПлюс } from "../../shared/lib/numbers";
+import type { ReceiptExpense, ReceiptItem } from "./schema";
 
-export function countBatches(batches: Batch[]) {
-  let quantity = 0;
-  batches.forEach((batch) => { quantity = quantity + batch.quantity; });
-  return quantity;
+export function посчитатьПартии(batches: Batch[]) {
+  return взятьСумму(batches.map((batch) => batch.quantity));
 }
 
-export function countReceipt(items: ReceiptForm["items"], expenses: ReceiptForm["expenses"]) {
+export function посчитатьПриход(items: ReceiptItem[], expenses: ReceiptExpense[]) {
   let quantity = 0;
   let purchase = 0;
   let expense = 0;
   let share = 0;
 
-  items.forEach((item) => {
-    quantity = quantity + getPlus(item.quantity);
-    purchase = purchase + getPlus(item.quantity) * getPlus(item.purchasePrice);
-  });
+  for (const item of items) {
+    quantity = quantity + взятьПлюс(item.quantity);
+    purchase = purchase + взятьПлюс(item.quantity) * взятьПлюс(item.purchasePrice);
+  }
 
-  expenses.forEach((item) => { expense = expense + getPlus(item.amount); });
+  for (const item of expenses) {
+    expense = expense + взятьПлюс(item.amount);
+  }
 
   if (purchase > 0) share = expense / purchase;
 

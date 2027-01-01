@@ -22,7 +22,7 @@ type Props = {
 export default function AdminLayout({ user, theme, newOrders, newReturns, children }: Props) {
   const [open, setOpen] = useState(false);
 
-  function closeMenu() {
+  function закрытьМеню() {
     setOpen(false);
   }
 
@@ -35,10 +35,10 @@ export default function AdminLayout({ user, theme, newOrders, newReturns, childr
         <div className="menu-logo">
           <WarehouseIcon />
           Склад и продажи
-          <button onClick={closeMenu} aria-label="Закрыть меню" className="menu-close"><XIcon /></button>
+          <button onClick={закрытьМеню} aria-label="Закрыть меню" className="menu-close"><XIcon /></button>
         </div>
 
-        <nav onClick={closeMenu}>
+        <nav onClick={закрытьМеню}>
           <MenuLink href="/"><HouseIcon />Главная</MenuLink>
 
           <p>Склад</p>
@@ -61,7 +61,7 @@ export default function AdminLayout({ user, theme, newOrders, newReturns, childr
         </nav>
 
         <div className="menu-theme">Тема<ThemeButton theme={theme} /></div>
-        <div onClick={closeMenu} className="menu-user">
+        <div onClick={закрытьМеню} className="menu-user">
           <MenuLink href="/admin"><i aria-hidden="true">{user?.name[0].toUpperCase()}</i>{user?.name}</MenuLink>
           <ExitButton><SignOutIcon />Выйти</ExitButton>
         </div>

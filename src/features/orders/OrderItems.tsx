@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { OrderDetails } from "../../shared/api/types";
-import { showMoney, showQty } from "../../shared/lib/format";
+import { показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 
 export default function OrderItems({ order }: { order: OrderDetails }) {
   const isNew = order.status === "NEW";
@@ -19,14 +19,14 @@ export default function OrderItems({ order }: { order: OrderDetails }) {
       <tbody>
         {order.items.map((item) => (
           <tr key={item.product.id}>
-            <td className="left max-md:!col-span-1">
+            <td className="left">
               <Link href={"/products/" + item.product.id} className="product-link">{item.product.name}</Link>
-              {isNew && item.quantity > item.warehouseQty && <p className="text-sm text-error">Есть только {showQty(item.warehouseQty)}</p>}
+              {isNew && item.quantity > item.warehouseQty && <p className="text-sm text-error">Есть только {показатьКоличество(item.warehouseQty)}</p>}
             </td>
-            <td className="max-md:order-2">{showQty(item.quantity)}<span className="md:hidden"> по {showMoney(item.price)}</span></td>
-            {isNew && <td className="max-md:hidden">{showQty(item.warehouseQty)}</td>}
-            <td className="max-md:hidden">{showMoney(item.price)}</td>
-            <td className="font-medium max-md:order-1 max-md:!text-right">{showMoney(item.sum)}</td>
+            <td className="phone-2">{показатьКоличество(item.quantity)}<span className="phone-only"> по {показатьДеньги(item.price)}</span></td>
+            {isNew && <td className="phone-hide">{показатьКоличество(item.warehouseQty)}</td>}
+            <td className="phone-hide">{показатьДеньги(item.price)}</td>
+            <td className="font-medium phone-1">{показатьДеньги(item.sum)}</td>
           </tr>
         ))}
       </tbody>

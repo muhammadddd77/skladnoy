@@ -128,13 +128,15 @@ export type OrderLinkInput = {
   items: { productId: string; price: number }[];
 };
 
+export type LinkStatus = "ACTIVE" | "EXPIRED" | "DISABLED";
+
 export type OrderLink = {
   id: string;
   token: string;
   wholesaler: Ref | null;
   itemsCount: number;
   expiresAt: string | null;
-  status: "ACTIVE" | "EXPIRED" | "DISABLED";
+  status: LinkStatus;
   createdAt: string;
 };
 
@@ -173,12 +175,16 @@ export type PosProduct = {
   price: number;
 };
 
+export type SaleItem = Line & { id: string; returnableQty: number };
+
 export type Sale = {
   id: string;
   createdAt: string;
   total: number;
-  items: (Line & { id: string; returnableQty: number })[];
+  items: SaleItem[];
 };
+
+export type Day = { date: string; shops: number; wholesale: number };
 
 export type Dashboard = {
   month: string;
@@ -187,11 +193,13 @@ export type Dashboard = {
   balance: number;
   profit: number;
   debt: { total: number; debtorsCount: number };
-  incomeByDay: { date: string; shops: number; wholesale: number }[];
+  incomeByDay: Day[];
   topProducts: { product: Ref; quantity: number; sum: number }[];
   newOrdersCount: number;
   pendingReturnsCount: number;
 };
+
+export type ReturnStatus = "PENDING" | "APPROVED" | "REJECTED";
 
 export type ReturnRequest = {
   id: string;
@@ -200,7 +208,7 @@ export type ReturnRequest = {
   quantity: number;
   reason: string;
   sum: number;
-  status: "PENDING" | "APPROVED" | "REJECTED";
+  status: ReturnStatus;
   cashier: Ref;
   shop: Ref;
 };

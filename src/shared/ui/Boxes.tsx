@@ -4,8 +4,10 @@ type Props = {
 };
 
 export default function Boxes({ place, count }: Props) {
-  const boxes = Array.from({ length: count }, (_, index) => index);
+  const boxes: number[] = [];
   const rows = place === "rack" ? 3 : 4;
+
+  for (let i = 0; i < count; i++) boxes.push(i);
 
   return (
     <div className={"boxes boxes-" + place} aria-hidden="true">

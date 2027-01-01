@@ -1,12 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { getToday, showDate, showMoney } from "../../shared/lib/format";
+import { взятьСегодня, показатьДату, показатьДеньги } from "../../shared/lib/format";
+import { взятьСумму } from "../../shared/lib/getSum";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import MoreButton from "../../shared/ui/MoreButton";
 import Search from "../../shared/ui/Search";
-import { getShipments } from "./actions";
+import { взятьНакладные } from "./actions";
 import ShipmentTable from "./ShipmentTable";
 
 type Props = {
@@ -22,7 +23,7 @@ const tabs = [
 ];
 
 async function ShipmentList({ type, search, pages }: Props) {
-  const { data, error } = await getShipments(type);
+  const { data, error } = await взятьНакладные(type);
 
   if (!data) return <ErrorBox text={error} />;
 
@@ -42,18 +43,18 @@ async function ShipmentList({ type, search, pages }: Props) {
 }
 
 async function ShipmentFacts() {
-  const { data } = await getShipments("");
+  const { data } = await взятьНакладные("");
 
   if (!data) return;
 
-  const month = showDate(getToday()).slice(3);
-  const now = data.filter((shipment) => showDate(shipment.createdAt).endsWith(month));
-  const total = now.reduce((sum, shipment) => sum + shipment.total, 0);
+  const month = показатьДату(взятьСегодня()).slice(3);
+  const now = data.filter((shipment) => показатьДату(shipment.createdAt).endsWith(month));
+  const total = взятьСумму(now.map((shipment) => shipment.total));
 
   return (
     <dl className="hall-facts">
       <div><dt>Уехало в этом месяце</dt><dd>{now.length}</dd></div>
-      <div><dt>Товара на сумму</dt><dd>{showMoney(total)}</dd></div>
+      <div><dt>Товара на сумму</dt><dd>{показатьДеньги(total)}</dd></div>
     </dl>
   );
 }
@@ -71,7 +72,7 @@ export default function Shipments({ type, search, pages }: Props) {
       </Hall>
 
       <section className="panel">
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 [&_.search]:!m-0 [&_.search]:w-full md:[&_.search]:w-72">
+        <div className="tabs-row">
           <div className="tabs">
             {tabs.map((tab) => <Link key={tab.type} href={tab.href} aria-current={tab.type === type && "page"} className="tab">{tab.text}</Link>)}
           </div>

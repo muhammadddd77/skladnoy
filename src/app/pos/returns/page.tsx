@@ -1,5 +1,5 @@
 import { PosReturns } from "../../../features/returns";
-import { getToday } from "../../../shared/lib/format";
+import { взятьСегодня } from "../../../shared/lib/format";
 
 type Props = {
   searchParams: Promise<{ date?: string }>;
@@ -8,5 +8,5 @@ type Props = {
 export default async function Page({ searchParams }: Props) {
   const { date } = await searchParams;
 
-  return <PosReturns date={date || getToday()} />;
+  return <PosReturns date={date || взятьСегодня()} />;
 }

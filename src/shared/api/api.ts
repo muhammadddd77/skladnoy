@@ -12,22 +12,27 @@ api.interceptors.request.use(async (config) => {
   return config;
 });
 
-export async function getPages<T>(url: string, params: object, count: number) {
+async function взятьСтраницу<T>(url: string, params: object, cursor: string | null) {
+  const { data } = await api.get<List<T>>(url, { params: { ...params, cursor } });
+  return data;
+}
+
+export async function взятьСтраницы<T>(url: string, params: object, pages: number) {
   const items: T[] = [];
   let nextCursor: string | null = null;
 
-  for (let i = 0; i < count; i++) {
-    const { data }: { data: List<T> } = await api.get(url, { params: { ...params, cursor: nextCursor } });
+  for (let i = 0; i < pages; i++) {
+    const page: List<T> = await взятьСтраницу<T>(url, params, nextCursor);
 
-    items.push(...data.items);
-    nextCursor = data.nextCursor;
+    items.push(...page.items);
+    nextCursor = page.nextCursor;
     if (!nextCursor) break;
   }
 
   return { items, nextCursor };
 }
 
-export async function getAll<T>(url: string, params = {}) {
-  const { items } = await getPages<T>(url, { ...params, limit: 100 }, Infinity);
+export async function взятьВсе<T>(url: string, params = {}) {
+  const { items } = await взятьСтраницы<T>(url, { ...params, limit: 100 }, Infinity);
   return items;
 }

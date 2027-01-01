@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { showDollars } from "../../shared/lib/format";
+import { показатьДоллары } from "../../shared/lib/format";
 
 const steps = 85;
 
@@ -31,5 +31,5 @@ export default function Money({ money, withSign }: Props) {
   if (now < 0) sign = "−";
   if (now > 0 && withSign) sign = "+";
 
-  return <>{sign}{showDollars(Math.abs(now))}</>;
+  return <>{sign}{показатьДоллары(Math.abs(now))}</>;
 }

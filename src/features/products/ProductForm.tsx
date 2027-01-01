@@ -1,22 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { PackageIcon, PaletteIcon, StackIcon, StorefrontIcon, TruckIcon, UsersIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Product, ProductDetails } from "../../shared/api/types";
-import { getToday, showQty } from "../../shared/lib/format";
-import { writePrice } from "../../shared/lib/numbers";
+import { взятьСегодня, показатьКоличество } from "../../shared/lib/format";
+import { написатьЦену } from "../../shared/lib/numbers";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
-import Input from "../../shared/ui/Input";
 import Modal from "../../shared/ui/Modal";
-import { postReceipt } from "../receipts";
+import { создатьПриход } from "../receipts";
 import PhotoField from "./PhotoField";
+import ProductFields from "./ProductFields";
 import ProductNow from "./ProductNow";
-import { patchProduct, postProduct } from "./actions";
-import { postPhoto } from "./photo";
+import { обновитьТовар, создатьТовар } from "./actions";
+import { загрузитьФото } from "./photo";
 import { productSchema } from "./schema";
 import type { ProductData } from "./schema";
 
@@ -40,43 +39,43 @@ export default function ProductForm({ product, photo, hideStock, onClose, onSave
       color: product?.color || "",
       quantity: "",
       purchasePrice: "",
-      wholesalePrice: product ? writePrice(product.wholesalePrice) : "",
-      retailPrice: product ? writePrice(product.retailPrice) : "",
+      wholesalePrice: product ? написатьЦену(product.wholesalePrice) : "",
+      retailPrice: product ? написатьЦену(product.retailPrice) : "",
     },
   });
 
-  async function savePhoto(id: string) {
+  async function сохранитьФото(id: string) {
     if (!newPhoto) return;
 
     const photoForm = new FormData();
     photoForm.append("photo", newPhoto);
 
-    const { error } = await send(postPhoto(id, photoForm));
+    const { error } = await отправить(загрузитьФото(id, photoForm));
     return error;
   }
 
-  async function saveStock(id: string, quantity: number, purchasePrice: number) {
+  async function сохранитьОстаток(id: string, quantity: number, purchasePrice: number) {
     if (quantity === 0) return;
 
     const item = { productId: id, quantity, purchasePrice };
-    const { error } = await send(postReceipt({ date: getToday(), items: [item], expenses: [] }));
+    const { error } = await отправить(создатьПриход({ date: взятьСегодня(), items: [item], expenses: [] }));
     return error;
   }
 
-  async function saveProduct({ quantity, purchasePrice, ...fields }: ProductData) {
-    const { data, error } = await send(savedId ? patchProduct(savedId, fields) : postProduct(fields));
+  async function сохранитьТовар({ quantity, purchasePrice, ...fields }: ProductData) {
+    const { data, error } = await отправить(savedId ? обновитьТовар(savedId, fields) : создатьТовар(fields));
     if (!data) return setError("root", { message: error });
 
     setSavedId(data.id);
 
-    const photoError = await savePhoto(data.id);
+    const photoError = await сохранитьФото(data.id);
     if (photoError) return setError("root", { message: photoError });
 
-    const stockError = await saveStock(data.id, quantity, purchasePrice);
+    const stockError = await сохранитьОстаток(data.id, quantity, purchasePrice);
     if (stockError) return setError("root", { message: stockError });
 
     const text = product ? "Изменения сохранены" : "Товар создан";
-    const plus = quantity > 0 ? "+" + showQty(quantity) + " на склад" : "";
+    const plus = quantity > 0 ? "+" + показатьКоличество(quantity) + " на склад" : "";
 
     showToast(text, data.name, plus);
     onSave(data);
@@ -95,18 +94,11 @@ export default function ProductForm({ product, photo, hideStock, onClose, onSave
 
   return (
     <Modal title={title} onClose={onClose}>
-      <form onSubmit={handleSubmit(saveProduct)} noValidate autoComplete="off">
+      <form onSubmit={handleSubmit(сохранитьТовар)} noValidate autoComplete="off">
         {product && <ProductNow product={product} />}
         <PhotoField photo={photo} onChoose={setNewPhoto} />
 
-        <div className="two">
-          <Input label="Название" icon={<PackageIcon />} placeholder="Термос 1 л" error={errors.name?.message} {...register("name")} />
-          <Input label="Цвет, если есть" icon={<PaletteIcon />} placeholder="синий" error={errors.color?.message} {...register("color")} />
-          {!hideStock && <Input label={quantityLabel} icon={<StackIcon />} placeholder="0" inputMode="numeric" error={errors.quantity?.message} {...register("quantity")} />}
-          {!hideStock && <Input label="Цена закупки, $" icon={<TruckIcon />} placeholder="0,00" inputMode="decimal" error={errors.purchasePrice?.message} {...register("purchasePrice")} />}
-          <Input label="Цена для оптовика, $" icon={<UsersIcon />} placeholder="0,00" inputMode="decimal" error={errors.wholesalePrice?.message} {...register("wholesalePrice")} />
-          <Input label="Цена для магазина, $" icon={<StorefrontIcon />} placeholder="0,00" inputMode="decimal" error={errors.retailPrice?.message} {...register("retailPrice")} />
-        </div>
+        <ProductFields quantityLabel={quantityLabel} hideStock={hideStock} register={register} errors={errors} />
 
         <p role="alert" className="text-sm text-error">{errors.root?.message}</p>
 

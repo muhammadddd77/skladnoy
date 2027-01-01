@@ -5,13 +5,12 @@ import { MagnifyingGlassIcon, UserIcon } from "@phosphor-icons/react";
 import Link from "next/link";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { OrderLink, Product, Wholesaler } from "../../shared/api/types";
-import { getNumber, writePrice } from "../../shared/lib/numbers";
+import { взятьЧисло, написатьЦену } from "../../shared/lib/numbers";
 import Button from "../../shared/ui/Button";
 import Select from "../../shared/ui/Select";
-import { postLink } from "./actions";
-import { getEnd } from "./getEnd";
+import { создатьСсылку } from "./actions";
 import LinkItems from "./LinkItems";
 import LinkReady from "./LinkReady";
 import LinkTerms from "./LinkTerms";
@@ -26,7 +25,17 @@ type Props = {
   site: string;
 };
 
-const columns = "mb-5 grid items-start gap-5 min-[1280px]:grid-cols-[minmax(0,1fr)_360px]";
+function взятьЗаписи(products: Product[]) {
+  return products.map((product) => ({ productId: product.id, name: product.name, isChosen: false, price: написатьЦену(product.wholesalePrice) }));
+}
+
+function взятьКонецСрока(days: string) {
+  if (!days) return undefined;
+
+  const date = new Date();
+  date.setDate(date.getDate() + Number(days));
+  return date.toISOString();
+}
 
 export default function LinkForm({ products, wholesalers, forWhom, site }: Props) {
   const [search, setSearch] = useState("");
@@ -37,7 +46,7 @@ export default function LinkForm({ products, wholesalers, forWhom, site }: Props
     defaultValues: {
       wholesalerId: forWhom,
       days: "7",
-      items: products.map((product) => ({ productId: product.id, name: product.name, isChosen: false, price: writePrice(product.wholesalePrice) })),
+      items: взятьЗаписи(products),
     },
   });
 
@@ -49,18 +58,20 @@ export default function LinkForm({ products, wholesalers, forWhom, site }: Props
   const chosen = items.filter((item) => item.isChosen);
   const isAll = chosen.length === products.length;
 
-  function chooseAll() {
-    setValue("items", items.map((item) => ({ ...item, isChosen: !isAll })));
+  function выбратьВсе() {
+    const newItems = items.map((item) => ({ ...item, isChosen: !isAll }));
+
+    setValue("items", newItems);
     clearErrors();
   }
 
-  async function saveLink(form: LinkData) {
+  async function сохранитьСсылку(form: LinkData) {
     const goods = form.items.filter((item) => item.isChosen);
 
-    const { data, error } = await send(postLink({
+    const { data, error } = await отправить(создатьСсылку({
       wholesalerId: form.wholesalerId || undefined,
-      expiresAt: getEnd(form.days),
-      items: goods.map((item) => ({ productId: item.productId, price: getNumber(item.price) })),
+      expiresAt: взятьКонецСрока(form.days),
+      items: goods.map((item) => ({ productId: item.productId, price: взятьЧисло(item.price) })),
     }));
 
     if (!data) return setError("root", { message: error });
@@ -71,15 +82,15 @@ export default function LinkForm({ products, wholesalers, forWhom, site }: Props
 
   if (link) {
     return (
-      <div className={columns}>
+      <div className="link-columns">
         <LinkReady link={link} site={site} />
-        <PriceSheet name={wholesaler?.name} end={getEnd(days)} items={chosen} />
+        <PriceSheet name={wholesaler?.name} end={взятьКонецСрока(days)} items={chosen} />
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit(saveLink, () => setSearch(""))} noValidate autoComplete="off" className={columns}>
+    <form onSubmit={handleSubmit(сохранитьСсылку, () => setSearch(""))} noValidate autoComplete="off" className="link-columns">
       <section className="panel">
         <div className="grid gap-x-5 md:grid-cols-2">
           <Select label="Для кого" icon={<UserIcon />} defaultValue={forWhom} {...register("wholesalerId")}>
@@ -95,17 +106,17 @@ export default function LinkForm({ products, wholesalers, forWhom, site }: Props
             <MagnifyingGlassIcon />
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Найти товар" aria-label="Найти товар" />
           </label>
-          <button type="button" onClick={chooseAll} className="button-dark !h-11">{isAll ? "Снять все" : "Отметить все"}</button>
+          <button type="button" onClick={выбратьВсе} className="button-dark tall">{isAll ? "Снять все" : "Отметить все"}</button>
         </div>
 
         <LinkItems products={products} items={items} search={search.trim()} register={register} errors={errors} />
       </section>
 
-      <aside className="min-[1280px]:sticky min-[1280px]:top-6">
-        <PriceSheet name={wholesaler?.name} end={getEnd(days)} items={chosen}>
-          <p role="alert" className="text-sm text-[#a3341f] not-empty:mb-3">{errors.items?.root?.message || errors.items?.message || errors.root?.message}</p>
-          <Button disabled={isSubmitting} className="!h-11 w-full">{isSubmitting ? "Создаём..." : "Создать ссылку"}</Button>
-          <Link href="/links" className="mt-1 grid h-11 place-items-center text-sm font-medium text-gray hover:text-text">Закрыть</Link>
+      <aside>
+        <PriceSheet name={wholesaler?.name} end={взятьКонецСрока(days)} items={chosen}>
+          <p role="alert" className="paper-error">{errors.items?.root?.message || errors.items?.message || errors.root?.message}</p>
+          <Button disabled={isSubmitting} className="tall w-full">{isSubmitting ? "Создаём..." : "Создать ссылку"}</Button>
+          <Link href="/links" className="link-close">Закрыть</Link>
         </PriceSheet>
       </aside>
     </form>

@@ -1,0 +1,41 @@
+.shipment-paper {
+  max-width: 820px;
+  margin: -268px auto 0;
+  padding: 48px 56px;
+}
+
+.shipment-sides {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 64px;
+  margin: 24px 0 32px;
+  font-weight: 500;
+}
+.shipment-sides dt {
+  color: var(--color-gray);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+.shipment-signs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  margin-top: 72px;
+  color: var(--color-gray);
+  font-size: 13px;
+}
+.shipment-signs p {
+  padding-top: 8px;
+  border-top: 1px solid;
+}
+
+@media (max-width: 767px) {
+  .shipment-paper {
+    margin-top: -200px;
+    padding: 28px 20px;
+  }
+  .shipment-signs {
+    gap: 20px;
+  }
+}

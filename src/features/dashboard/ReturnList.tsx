@@ -1,19 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Answer, ReturnRequest } from "../../shared/api/types";
-import { showMoney } from "../../shared/lib/format";
+import { показатьДеньги } from "../../shared/lib/format";
 import Button from "../../shared/ui/Button";
-import { approveReturn, rejectReturn } from "../returns";
+import { разрешитьВозврат, отказатьВВозврате } from "../returns";
 
 export default function ReturnList({ returns }: { returns: ReturnRequest[] }) {
   const [isSending, setIsSending] = useState(false);
   const [errorText, setErrorText] = useState("");
 
-  async function decide(action: Promise<Answer<ReturnRequest>>) {
+  async function решить(action: Promise<Answer<ReturnRequest>>) {
     setIsSending(true);
-    const { error } = await send(action);
+    const { error } = await отправить(action);
 
     setErrorText(error || "");
     setIsSending(false);
@@ -29,9 +29,9 @@ export default function ReturnList({ returns }: { returns: ReturnRequest[] }) {
             <p>{item.product.name} × {item.quantity}</p>
             <p className="text-sm text-gray">{item.cashier.name}: {item.reason}</p>
           </div>
-          <p className="row-money">{showMoney(item.sum)}</p>
-          <button onClick={() => decide(rejectReturn(item.id))} disabled={isSending} className="button-dark">Отказать</button>
-          <Button onClick={() => decide(approveReturn(item.id))} disabled={isSending}>Разрешить</Button>
+          <p className="row-money">{показатьДеньги(item.sum)}</p>
+          <button onClick={() => решить(отказатьВВозврате(item.id))} disabled={isSending} className="button-dark">Отказать</button>
+          <Button onClick={() => решить(разрешитьВозврат(item.id))} disabled={isSending}>Разрешить</Button>
         </div>
       ))}
     </>

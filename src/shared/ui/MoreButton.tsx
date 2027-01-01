@@ -8,12 +8,12 @@ export default function MoreButton({ pages }: { pages: number }) {
   const params = useSearchParams();
   const [isLoading, startLoading] = useTransition();
 
-  function loadMore() {
+  function загрузитьЕще() {
     const newParams = new URLSearchParams(params);
 
     newParams.set("pages", String(pages + 1));
     startLoading(() => router.replace("?" + newParams, { scroll: false }));
   }
 
-  return <button onClick={loadMore} disabled={isLoading} className="button-dark mx-auto mt-5">{isLoading ? "Загружаем..." : "Загрузить ещё"}</button>;
+  return <button onClick={загрузитьЕще} disabled={isLoading} className="button-dark mx-auto mt-5">{isLoading ? "Загружаем..." : "Загрузить ещё"}</button>;
 }

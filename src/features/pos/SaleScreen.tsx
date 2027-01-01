@@ -2,20 +2,34 @@
 
 import { useState } from "react";
 import { QrCodeIcon } from "@phosphor-icons/react";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Sale } from "../../shared/api/types";
-import { showQty } from "../../shared/lib/format";
+import { показатьКоличество } from "../../shared/lib/format";
 import Button from "../../shared/ui/Button";
-import { postSale } from "./actions";
+import { создатьПродажу } from "./actions";
 import Cart from "./Cart";
 import { useCartStore } from "./cartStore";
-import { getLines } from "./getLines";
-import type { ShopProduct } from "./getLines";
-import { getSaleError } from "./getSaleError";
+import { посчитатьЧек } from "./countCart";
+import type { ShopProduct } from "./countCart";
 import GoodsList from "./GoodsList";
 import GoodsSearch from "./GoodsSearch";
 import Scanner from "./Scanner";
 import SellBar from "./SellBar";
+
+function найтиТовары(products: ShopProduct[], search: string) {
+  const text = search.trim().toLowerCase();
+
+  return products.filter((product) => {
+    const words = product.name + " " + product.code + " " + product.color;
+    return words.toLowerCase().includes(text);
+  });
+}
+
+function взятьОшибкуПродажи(error = "", code = "") {
+  if (code === "INSUFFICIENT_STOCK") return "Товара уже меньше. Исправьте количество и продайте ещё раз.";
+  if (code) return error;
+  return error + ". Продажа могла сохраниться: сначала посмотрите «Мои продажи».";
+}
 
 export default function SaleScreen({ products }: { products: ShopProduct[] }) {
   const { items, setCount, clearCart } = useCartStore();
@@ -26,59 +40,58 @@ export default function SaleScreen({ products }: { products: ShopProduct[] }) {
   const [isScanning, setIsScanning] = useState(false);
   const [isCartOpen, setIsCartOpen] = useState(false);
 
-  const lines = getLines(items, products);
-  const quantity = lines.reduce((sum, line) => sum + line.count, 0);
-  const total = lines.reduce((sum, line) => sum + line.count * line.price, 0);
-  const isShort = lines.some((line) => line.count > line.quantity);
+  const { lines, quantity, total, isShort } = посчитатьЧек(items, products);
   const canSell = lines.length > 0 && !isShort && !isSelling;
 
-  const text = search.trim().toLowerCase();
-  const found = products.filter((product) => (product.name + " " + product.code + " " + product.color).toLowerCase().includes(text));
+  const found = найтиТовары(products, search);
 
-  function getCount(id: string) {
+  function сколькоВЧеке(id: string) {
     return items.find((item) => item.id === id)?.count || 0;
   }
 
-  function changeCount(id: string, count: number) {
+  function поменятьЧисло(id: string, count: number) {
     setCount(id, count);
     setSale(null);
     setError("");
   }
 
-  function addProduct(product: ShopProduct) {
-    changeCount(product.id, getCount(product.id) + 1);
+  function добавитьТовар(product: ShopProduct) {
+    поменятьЧисло(product.id, сколькоВЧеке(product.id) + 1);
   }
 
-  function addFirst() {
-    const product = found.find((item) => getCount(item.id) < item.quantity);
+  function добавитьПервый() {
+    const product = found.find((item) => сколькоВЧеке(item.id) < item.quantity);
 
-    if (!text || !product || isSelling) return;
-    addProduct(product);
+    if (!search.trim() || !product || isSelling) return;
+    добавитьТовар(product);
     setSearch("");
   }
 
-  function scanCode(code: string) {
+  function сканироватьКод(code: string) {
     const product = products.find((item) => item.code === code);
 
     if (!product) return { isAdded: false, text: "Этого товара нет в вашем магазине" };
-    if (product.quantity === 0) return { isAdded: false, text: product.name + ": в магазине 0 шт" };
-    if (getCount(product.id) >= product.quantity) return { isAdded: false, text: product.name + ": больше нет, в магазине " + showQty(product.quantity) };
 
-    addProduct(product);
-    return { isAdded: true, text: product.name + ": в чеке " + showQty(getCount(product.id) + 1) };
+    const count = сколькоВЧеке(product.id);
+
+    if (product.quantity === 0) return { isAdded: false, text: product.name + ": в магазине 0 шт" };
+    if (count >= product.quantity) return { isAdded: false, text: product.name + ": больше нет, в магазине " + показатьКоличество(product.quantity) };
+
+    добавитьТовар(product);
+    return { isAdded: true, text: product.name + ": в чеке " + показатьКоличество(count + 1) };
   }
 
-  async function sell() {
+  async function продать() {
     setIsSelling(true);
     setError("");
 
     const list = lines.map((line) => ({ productId: line.id, quantity: line.count }));
-    const answer = await send(postSale(list));
+    const answer = await отправить(создатьПродажу(list));
 
     setIsSelling(false);
 
     if (!answer.data) {
-      setError(getSaleError(answer.error, answer.code));
+      setError(взятьОшибкуПродажи(answer.error, answer.code));
       setIsCartOpen(true);
       return;
     }
@@ -89,24 +102,24 @@ export default function SaleScreen({ products }: { products: ShopProduct[] }) {
   }
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <section className="panel max-md:!p-3">
+    <div className="sale">
+      <section className="panel sale-goods">
         <div className="mb-3 flex gap-2">
-          <GoodsSearch search={search} onSearch={setSearch} onEnter={addFirst} />
-          <Button onClick={() => setIsScanning(true)} className="!h-11"><QrCodeIcon /><span className="max-md:hidden">Сканировать</span>QR</Button>
+          <GoodsSearch search={search} onSearch={setSearch} onEnter={добавитьПервый} />
+          <Button onClick={() => setIsScanning(true)} className="tall"><QrCodeIcon /><span className="phone-hide">Сканировать</span>QR</Button>
         </div>
-        <GoodsList products={found} isSelling={isSelling} getCount={getCount} onAdd={addProduct} />
+        <GoodsList products={found} isSelling={isSelling} getCount={сколькоВЧеке} onAdd={добавитьТовар} />
       </section>
 
-      {isCartOpen && <button onClick={() => setIsCartOpen(false)} aria-label="Закрыть чек" className="fixed inset-0 z-9 bg-[#05080ba6] lg:hidden" />}
+      {isCartOpen && <button onClick={() => setIsCartOpen(false)} aria-label="Закрыть чек" className="sale-shade" />}
 
-      <aside className={"lg:sticky lg:top-6 " + (isCartOpen ? "max-lg:fixed max-lg:inset-x-0 max-lg:bottom-0 max-lg:z-10 max-lg:max-h-[90svh] max-lg:overflow-y-auto" : "max-lg:hidden")}>
-        <Cart lines={lines} quantity={quantity} total={total} sale={sale} error={error} isSelling={isSelling} canSell={canSell} onChange={changeCount} onClear={clearCart} onClose={() => setIsCartOpen(false)} onSell={sell} />
+      <aside className={isCartOpen ? "sale-cart sale-cart-open" : "sale-cart"}>
+        <Cart lines={lines} quantity={quantity} total={total} sale={sale} error={error} isSelling={isSelling} canSell={canSell} onChange={поменятьЧисло} onClear={clearCart} onClose={() => setIsCartOpen(false)} onSell={продать} />
       </aside>
 
-      <SellBar quantity={quantity} total={total} sale={sale} isSelling={isSelling} canSell={canSell} onOpen={() => setIsCartOpen(true)} onSell={sell} />
+      <SellBar quantity={quantity} total={total} sale={sale} isSelling={isSelling} canSell={canSell} onOpen={() => setIsCartOpen(true)} onSell={продать} />
 
-      {isScanning && <Scanner onScan={scanCode} onClose={() => setIsScanning(false)} />}
+      {isScanning && <Scanner onScan={сканироватьКод} onClose={() => setIsScanning(false)} />}
     </div>
   );
 }

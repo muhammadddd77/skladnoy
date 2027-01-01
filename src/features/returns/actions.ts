@@ -1,56 +1,56 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { api, getAll } from "../../shared/api/api";
-import { getError } from "../../shared/api/getError";
-import type { Answer, ReturnRequest } from "../../shared/api/types";
+import { api, взятьВсе } from "../../shared/api/api";
+import { взятьОшибку } from "../../shared/api/getError";
+import type { Answer, ReturnRequest, ReturnStatus } from "../../shared/api/types";
 
-export async function getReturns(status?: ReturnRequest["status"]): Promise<Answer<ReturnRequest[]>> {
+export async function взятьВозвраты(status?: ReturnStatus): Promise<Answer<ReturnRequest[]>> {
   try {
-    const data = await getAll<ReturnRequest>("/returns", { status });
+    const data = await взятьВсе<ReturnRequest>("/returns", { status });
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function approveReturn(id: string): Promise<Answer<ReturnRequest>> {
+export async function разрешитьВозврат(id: string): Promise<Answer<ReturnRequest>> {
   try {
     const { data } = await api.post<ReturnRequest>("/returns/" + id + "/approve", {});
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   } finally {
     revalidatePath("/", "layout");
   }
 }
 
-export async function rejectReturn(id: string): Promise<Answer<ReturnRequest>> {
+export async function отказатьВВозврате(id: string): Promise<Answer<ReturnRequest>> {
   try {
     const { data } = await api.post<ReturnRequest>("/returns/" + id + "/reject", {});
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   } finally {
     revalidatePath("/", "layout");
   }
 }
 
-export async function getPosReturns(): Promise<Answer<ReturnRequest[]>> {
+export async function взятьВозвратыКассы(): Promise<Answer<ReturnRequest[]>> {
   try {
-    const data = await getAll<ReturnRequest>("/pos/returns");
+    const data = await взятьВсе<ReturnRequest>("/pos/returns");
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function postReturn(item: { saleItemId: string; quantity: number; reason: string }): Promise<Answer<ReturnRequest>> {
+export async function создатьВозврат(item: { saleItemId: string; quantity: number; reason: string }): Promise<Answer<ReturnRequest>> {
   try {
     const { data } = await api.post<ReturnRequest>("/pos/returns", item);
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   } finally {
     revalidatePath("/", "layout");
   }

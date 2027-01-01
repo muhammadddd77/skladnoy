@@ -5,19 +5,19 @@ import ErrorBox from "../../shared/ui/ErrorBox";
 import Loading from "../../shared/ui/Loading";
 import Hall from "../../shared/ui/Hall";
 import { MailButton } from "../mail";
-import { getWholesalers } from "../wholesalers";
-import { getShipment } from "./actions";
-import { getMailText } from "./getMailText";
+import { взятьОптовиков } from "../wholesalers";
+import { взятьНакладную } from "./actions";
+import { взятьТекстПисьма } from "./getMailText";
 import ShipmentSheet from "./ShipmentSheet";
 
 const back = <Link href="/shipments" className="link back"><ArrowLeftIcon />Накладные</Link>;
 
 async function ShipmentInfo({ id }: { id: string }) {
-  const { data, error, code } = await getShipment(id);
+  const { data, error, code } = await взятьНакладную(id);
 
   if (!data) return <><div className="page-top">{back}</div><div className="panel"><ErrorBox text={error} code={code} /></div></>;
 
-  const { data: wholesalers } = await getWholesalers();
+  const { data: wholesalers } = await взятьОптовиков();
   const wholesaler = wholesalers?.find((item) => item.id === data.recipient.id);
 
   return (
@@ -27,7 +27,7 @@ async function ShipmentInfo({ id }: { id: string }) {
           {back}
           <div className="page-buttons">
             <a href={"/shipments/" + id + "/pdf"} className="button-dark"><DownloadSimpleIcon />Скачать</a>
-            <MailButton subject={"Накладная " + data.number} text={getMailText(data)} className="button" file={{ shipmentId: id }} />
+            <MailButton subject={"Накладная " + data.number} text={взятьТекстПисьма(data)} className="button" file={{ shipmentId: id }} />
           </div>
         </div>
       </Hall>

@@ -1,5 +1,5 @@
 import type { Cashier, Shop } from "../../shared/api/types";
-import { showMoney, showQty } from "../../shared/lib/format";
+import { показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 import ShopButton from "./ShopButton";
 
 type Props = {
@@ -24,8 +24,8 @@ export default function ShopCard({ shop, cashiers, photo }: Props) {
       </div>
 
       <dl className="shop-numbers">
-        <div><dt>Доход за месяц</dt><dd className="total-money">{showMoney(shop.monthIncome)}</dd></div>
-        <div><dt>Товара</dt><dd>{showQty(shop.stockQty)}</dd></div>
+        <div><dt>Доход за месяц</dt><dd className="total-money">{показатьДеньги(shop.monthIncome)}</dd></div>
+        <div><dt>Товара</dt><dd>{показатьКоличество(shop.stockQty)}</dd></div>
         {active && <div className="shop-cashiers"><dt>Кассиры</dt><dd>{names || "Пока нет"}</dd></div>}
       </dl>
     </section>

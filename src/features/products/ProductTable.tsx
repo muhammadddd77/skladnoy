@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "../../shared/api/types";
-import { showMoney, showQty } from "../../shared/lib/format";
+import { показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 import ProductName from "./ProductName";
 import ProductStock from "./ProductStock";
 
@@ -27,10 +27,10 @@ export default function ProductTable({ products, newId }: Props) {
           <tr key={product.id} className={product.id === newId ? "new" : ""}>
             <td><ProductName product={product}><Link href={"/products/" + product.id} className="product-link">{product.name}</Link></ProductName></td>
             <td data-label="На складе"><ProductStock quantity={product.warehouseQty} /></td>
-            <td data-label="В магазине">{showQty(product.shopsQty)}</td>
-            <td data-label="Реальная цена">{product.lastUnitCost ? showMoney(product.lastUnitCost) : "—"}</td>
-            <td data-label="Для оптовика">{showMoney(product.wholesalePrice)}</td>
-            <td data-label="Для магазина">{showMoney(product.retailPrice)}</td>
+            <td data-label="В магазине">{показатьКоличество(product.shopsQty)}</td>
+            <td data-label="Реальная цена">{product.lastUnitCost ? показатьДеньги(product.lastUnitCost) : "—"}</td>
+            <td data-label="Для оптовика">{показатьДеньги(product.wholesalePrice)}</td>
+            <td data-label="Для магазина">{показатьДеньги(product.retailPrice)}</td>
           </tr>
         ))}
       </tbody>

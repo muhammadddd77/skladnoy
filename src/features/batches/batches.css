@@ -1,0 +1,37 @@
+.batch-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 170px 170px auto;
+  gap: 12px;
+  align-items: end;
+  margin-bottom: 24px;
+}
+.batch-filters > div {
+  display: flex;
+  gap: 8px;
+}
+
+.batch-left {
+  display: block;
+  width: 112px;
+  height: 4px;
+  margin-top: 6px;
+  margin-left: auto;
+  border-radius: 99px;
+  background: var(--color-off);
+}
+.batch-left span {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: var(--color-shops);
+}
+
+@media (max-width: 1099px) {
+  .batch-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .batch-filters > :first-child,
+  .batch-filters > :last-child {
+    grid-column: 1 / 3;
+  }
+}

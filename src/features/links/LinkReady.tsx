@@ -16,7 +16,7 @@ export default function LinkReady({ link, site }: Props) {
     <section role="status" className="panel">
       <h2 className="font-title text-[26px] leading-9 font-medium">Ссылка готова</h2>
       <p className="mt-1 text-gray">Отправьте адрес оптовику. Он откроет прайс без пароля и закажет сам.</p>
-      <p className="my-6 rounded-xl border border-(--line-strong) bg-(--input) px-4 py-3 text-[17px] break-all select-all">{address}</p>
+      <p className="link-address">{address}</p>
 
       <div className="page-buttons">
         <CopyButton address={address} className="button" />

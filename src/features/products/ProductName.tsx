@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
 import type { Product } from "../../shared/api/types";
-import { getPhoto } from "./photo";
+import { взятьФото } from "./photo";
 
 type Props = {
   product: Product;
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export default async function ProductName({ product, children }: Props) {
-  const photo = await getPhoto(product.id);
+  const photo = await взятьФото(product.id);
 
   return (
     <div className="product">

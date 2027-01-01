@@ -6,19 +6,19 @@ export default function CancelButton({ ask }: { ask: boolean }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  function leave() {
+  function уйти() {
     router.push("/products");
   }
 
-  function cancel() {
+  function отменить() {
     if (ask) setOpen(true);
-    else leave();
+    else уйти();
   }
 
   return (
     <>
-      <button type="button" onClick={cancel} className="button-dark">Отмена</button>
-      {open && <Confirm title="Выйти без сохранения?" text="Товары и числа, которые вы ввели, пропадут." button="Выйти" onConfirm={leave} onClose={() => setOpen(false)} />}
+      <button type="button" onClick={отменить} className="button-dark">Отмена</button>
+      {open && <Confirm title="Выйти без сохранения?" text="Товары и числа, которые вы ввели, пропадут." button="Выйти" onConfirm={уйти} onClose={() => setOpen(false)} />}
     </>
   );
 }

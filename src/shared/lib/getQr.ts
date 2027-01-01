@@ -1,6 +1,6 @@
 import { encode } from "uqr";
 
-export function getQr(text: string) {
+export function взятьQr(text: string) {
   const { data, size } = encode(text, { ecc: "M", border: 4 });
   let path = "";
 

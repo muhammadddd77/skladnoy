@@ -1,3 +1,3 @@
 export { default as Returns } from "./Returns";
 export { default as PosReturns } from "./PosReturns";
-export { approveReturn, getReturns, rejectReturn } from "./actions";
+export { разрешитьВозврат, взятьВозвраты, отказатьВВозврате } from "./actions";

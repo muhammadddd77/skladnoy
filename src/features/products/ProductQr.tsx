@@ -1,13 +1,13 @@
 import { PrinterIcon } from "@phosphor-icons/react/ssr";
 import type { Product } from "../../shared/api/types";
-import { getQr } from "../../shared/lib/getQr";
+import { взятьQr } from "../../shared/lib/getQr";
 
 export default function ProductQr({ product }: { product: Product }) {
-  const { path, size } = getQr(product.code);
+  const { path, size } = взятьQr(product.code);
 
   return (
-    <section className="panel flex items-center gap-6 max-md:gap-4">
-      <svg viewBox={"0 0 " + size + " " + size} role="img" aria-label={"QR товара " + product.code} shapeRendering="crispEdges" className="size-36 shrink-0 rounded-xl bg-white max-md:size-28">
+    <section className="panel product-qr">
+      <svg viewBox={"0 0 " + size + " " + size} role="img" aria-label={"QR товара " + product.code} shapeRendering="crispEdges">
         <path d={path} fill="#000" />
       </svg>
       <div>

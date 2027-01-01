@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { getTheme } from "../features/theme/getTheme";
+import { взятьТему } from "../features/theme/getTheme";
 import Toast from "../shared/ui/Toast";
 import "./index.css";
 import "../shared/ui/ui.css";
@@ -28,7 +28,7 @@ export const metadata: Metadata = { title: "Склад и продажи", icons
 export const viewport: Viewport = { themeColor: "#0b1015" };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const theme = await getTheme();
+  const theme = await взятьТему();
 
   return (
     <html lang="ru" data-theme={theme}>

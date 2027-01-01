@@ -11,7 +11,7 @@ type Props = {
 export default function CopyButton({ address, className }: Props) {
   const [result, setResult] = useState("");
 
-  async function copy() {
+  async function скопировать() {
     try {
       await navigator.clipboard.writeText(address);
       setResult("copied");
@@ -21,10 +21,10 @@ export default function CopyButton({ address, className }: Props) {
     }
   }
 
-  if (result === "error") return <input readOnly autoFocus value={address} onFocus={(event) => event.target.select()} aria-label="Скопируйте адрес вручную" className="cell !w-full !text-left md:!w-72" />;
+  if (result === "error") return <input readOnly autoFocus value={address} onFocus={(event) => event.target.select()} aria-label="Скопируйте адрес вручную" className="cell link-copy" />;
 
   return (
-    <button type="button" onClick={copy} className={className}>
+    <button type="button" onClick={скопировать} className={className}>
       {result ? <CheckIcon /> : <CopyIcon />}
       <span aria-live="polite">{result ? "Скопировано" : "Скопировать"}</span>
     </button>

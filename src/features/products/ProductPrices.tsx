@@ -1,10 +1,10 @@
 import type { ProductDetails } from "../../shared/api/types";
-import { showMoney } from "../../shared/lib/format";
+import { показатьДеньги } from "../../shared/lib/format";
 
-function getProfit(price: number, cost: number | null) {
+function взятьПрибыль(price: number, cost: number | null) {
   if (!cost) return "";
-  if (price < cost) return "Теряем " + showMoney(cost - price) + " с каждой штуки";
-  return "Зарабатываем " + showMoney(price - cost) + " с каждой штуки";
+  if (price < cost) return "Теряем " + показатьДеньги(cost - price) + " с каждой штуки";
+  return "Зарабатываем " + показатьДеньги(price - cost) + " с каждой штуки";
 }
 
 export default function ProductPrices({ product }: { product: ProductDetails }) {
@@ -19,21 +19,21 @@ export default function ProductPrices({ product }: { product: ProductDetails }) 
           <p>Реальная цена</p>
           <p className="text-sm text-gray">{product.lastUnitCost ? "Из последней партии, вместе с дорогой" : "Появится после первого прихода"}</p>
         </div>
-        <b>{product.lastUnitCost ? showMoney(product.lastUnitCost) : "—"}</b>
+        <b>{product.lastUnitCost ? показатьДеньги(product.lastUnitCost) : "—"}</b>
       </div>
       <div className="price">
         <div>
           <p>Для оптовика</p>
-          <p className="text-sm text-gray">{getProfit(product.wholesalePrice, product.lastUnitCost)}</p>
+          <p className="text-sm text-gray">{взятьПрибыль(product.wholesalePrice, product.lastUnitCost)}</p>
         </div>
-        <b>{showMoney(product.wholesalePrice)}</b>
+        <b>{показатьДеньги(product.wholesalePrice)}</b>
       </div>
       <div className="price">
         <div>
           <p>Для магазина</p>
-          <p className="text-sm text-gray">{getProfit(product.retailPrice, product.lastUnitCost)}</p>
+          <p className="text-sm text-gray">{взятьПрибыль(product.retailPrice, product.lastUnitCost)}</p>
         </div>
-        <b>{showMoney(product.retailPrice)}</b>
+        <b>{показатьДеньги(product.retailPrice)}</b>
       </div>
     </section>
   );

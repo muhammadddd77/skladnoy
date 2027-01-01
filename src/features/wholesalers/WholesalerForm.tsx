@@ -1,13 +1,13 @@
 import { BuildingsIcon, MapPinIcon, PhoneIcon, StorefrontIcon, UserIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Wholesaler } from "../../shared/api/types";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
 import Input from "../../shared/ui/Input";
 import Modal from "../../shared/ui/Modal";
-import { patchWholesaler, postWholesaler } from "./actions";
+import { обновитьОптовика, создатьОптовика } from "./actions";
 import { wholesalerSchema } from "./schema";
 import type { WholesalerData } from "./schema";
 
@@ -30,8 +30,8 @@ export default function WholesalerForm({ wholesaler, onClose }: Props) {
     },
   });
 
-  async function saveWholesaler(form: WholesalerData) {
-    const { data, error, code } = await send(wholesaler ? patchWholesaler(wholesaler.id, form) : postWholesaler(form));
+  async function сохранитьОптовика(form: WholesalerData) {
+    const { data, error, code } = await отправить(wholesaler ? обновитьОптовика(wholesaler.id, form) : создатьОптовика(form));
 
     if (code === "CONFLICT") return setError("phone", { message: "Этот телефон уже есть у другого" });
     if (!data) return setError("root", { message: error });
@@ -42,7 +42,7 @@ export default function WholesalerForm({ wholesaler, onClose }: Props) {
 
   return (
     <Modal title={wholesaler ? "Изменить оптовика" : "Новый оптовик"} onClose={onClose}>
-      <form onSubmit={handleSubmit(saveWholesaler)} noValidate autoComplete="off">
+      <form onSubmit={handleSubmit(сохранитьОптовика)} noValidate autoComplete="off">
         <div className="two">
           <Input label="Имя" icon={<UserIcon />} placeholder="Фаррух Саидов" error={errors.name?.message} {...register("name")} />
           <Input label="Телефон" icon={<PhoneIcon />} type="tel" placeholder="+992 90 123 45 67" error={errors.phone?.message} {...register("phone")} />

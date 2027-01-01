@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Batch } from "../../shared/api/types";
-import { showMoney, showQty } from "../../shared/lib/format";
+import { показатьДеньги, показатьКоличество } from "../../shared/lib/format";
 
 export default function ReceiptBatches({ batches }: { batches: Batch[] }) {
   return (
@@ -24,9 +24,9 @@ export default function ReceiptBatches({ batches }: { batches: Batch[] }) {
             <tr key={batch.id}>
               <td><Link href={"/products/" + batch.product.id} className="product-link">{batch.product.name}</Link></td>
               <td data-label="Партия" className="words">{batch.number}</td>
-              <td data-label="Пришло">{showQty(batch.quantity)}</td>
-              <td data-label="Закупка">{showMoney(batch.purchasePrice)}</td>
-              <td data-label="Реальная цена" className="real-price">{showMoney(batch.unitCost)}</td>
+              <td data-label="Пришло">{показатьКоличество(batch.quantity)}</td>
+              <td data-label="Закупка">{показатьДеньги(batch.purchasePrice)}</td>
+              <td data-label="Реальная цена" className="real-price">{показатьДеньги(batch.unitCost)}</td>
             </tr>
           ))}
         </tbody>

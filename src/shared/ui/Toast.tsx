@@ -13,11 +13,11 @@ export default function Toast() {
   const toast = useToastStore((state) => state.toast);
   const hideToast = useToastStore((state) => state.hideToast);
 
-  function playFilm(event: AnimationEvent) {
+  function показатьРолик(event: AnimationEvent) {
     if (event.animationName === "toast-come") video.current?.play();
   }
 
-  function closeAtEnd(event: AnimationEvent) {
+  function закрытьВКонце(event: AnimationEvent) {
     if (event.animationName === "toast-leave") hideToast();
   }
 
@@ -27,7 +27,7 @@ export default function Toast() {
         <div key={toast.id}>
           <div className="toast-cart" aria-hidden="true" />
 
-          <div onAnimationStart={playFilm} onAnimationEnd={closeAtEnd} className="toast">
+          <div onAnimationStart={показатьРолик} onAnimationEnd={закрытьВКонце} className="toast">
             <div className="toast-film" aria-hidden="true"><video ref={video} src={film} preload="auto" muted playsInline /></div>
 
             <svg viewBox="0 0 40 40" className="toast-stamp" aria-hidden="true">

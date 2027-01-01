@@ -1,7 +1,7 @@
 import { IdentificationCardIcon, StorefrontIcon, UserIcon } from "@phosphor-icons/react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { send } from "../../shared/api/send";
+import { отправить } from "../../shared/api/send";
 import type { Cashier, Shop } from "../../shared/api/types";
 import { useToastStore } from "../../shared/lib/toastStore";
 import Button from "../../shared/ui/Button";
@@ -9,7 +9,7 @@ import Input from "../../shared/ui/Input";
 import Modal from "../../shared/ui/Modal";
 import PasswordInput from "../../shared/ui/PasswordInput";
 import Select from "../../shared/ui/Select";
-import { patchCashier, postCashier } from "./actions";
+import { обновитьКассира, создатьКассира } from "./actions";
 import { cashierEditSchema, cashierSchema } from "./schema";
 import type { CashierData } from "./schema";
 
@@ -27,14 +27,14 @@ export default function CashierForm({ cashier, shops, onClose }: Props) {
     defaultValues: { name: cashier?.name || "", login: cashier?.login || "", password: "", shopId: cashier?.shop.id || "" },
   });
 
-  function sendCashier({ name, login, password, shopId }: CashierData) {
-    if (!cashier) return postCashier({ name, login, password, shopId });
-    if (!password) return patchCashier(cashier.id, { name, shopId });
-    return patchCashier(cashier.id, { name, shopId, password });
+  function отправитьКассира({ name, login, password, shopId }: CashierData) {
+    if (!cashier) return создатьКассира({ name, login, password, shopId });
+    if (!password) return обновитьКассира(cashier.id, { name, shopId });
+    return обновитьКассира(cashier.id, { name, shopId, password });
   }
 
-  async function saveCashier(form: CashierData) {
-    const { data, error, code } = await send(sendCashier(form));
+  async function сохранитьКассира(form: CashierData) {
+    const { data, error, code } = await отправить(отправитьКассира(form));
 
     if (code === "CONFLICT") return setError("login", { message: "Такой логин уже занят" }, { shouldFocus: true });
     if (!data) return setError("root", { message: error });
@@ -56,7 +56,7 @@ export default function CashierForm({ cashier, shops, onClose }: Props) {
 
   return (
     <Modal title={title} onClose={onClose}>
-      <form onSubmit={handleSubmit(saveCashier)} noValidate autoComplete="off">
+      <form onSubmit={handleSubmit(сохранитьКассира)} noValidate autoComplete="off">
         <div className="two">
           <Input label="Имя" icon={<UserIcon />} placeholder="Мадина Рахимова" error={errors.name?.message} {...register("name")} />
           <Select label="Магазин" icon={<StorefrontIcon />} error={errors.shopId?.message} {...register("shopId")}>

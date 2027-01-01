@@ -22,6 +22,9 @@
 }
 
 @media (max-width: 767px) {
+  .road {
+    display: none;
+  }
   .expense {
     grid-template-columns: 1fr 104px auto;
   }

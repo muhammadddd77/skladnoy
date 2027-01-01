@@ -1,2 +1,2 @@
 export { default as Dashboard } from "./Dashboard";
-export { getDashboard } from "./actions";
+export { взятьГлавную } from "./actions";

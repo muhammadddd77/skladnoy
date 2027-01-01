@@ -1,10 +1,10 @@
 import Link from "next/link";
 import ErrorBox from "../../shared/ui/ErrorBox";
-import { getReturns } from "../returns";
+import { взятьВозвраты } from "../returns";
 import ReturnList from "./ReturnList";
 
 export default async function NewReturns() {
-  const { data, error } = await getReturns("PENDING");
+  const { data, error } = await взятьВозвраты("PENDING");
 
   if (data?.length === 0) return null;
 

@@ -4,10 +4,10 @@ import Link from "next/link";
 import ErrorBox from "../../shared/ui/ErrorBox";
 import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
-import { getAllProducts } from "../products";
-import { getWholesalers } from "../wholesalers";
-import { getLinks } from "./actions";
-import { getSite } from "./getSite";
+import { взятьВсеТовары } from "../products";
+import { взятьОптовиков } from "../wholesalers";
+import { взятьСсылки } from "./actions";
+import { взятьСайт } from "./getSite";
 import LinkForm from "./LinkForm";
 import LinkTable from "./LinkTable";
 
@@ -17,9 +17,9 @@ type Props = {
 };
 
 async function NewLink({ forWhom }: { forWhom: string }) {
-  const { data: products, error } = await getAllProducts();
-  const { data: wholesalers, error: wholesalersError } = await getWholesalers();
-  const site = await getSite();
+  const { data: products, error } = await взятьВсеТовары();
+  const { data: wholesalers, error: wholesalersError } = await взятьОптовиков();
+  const site = await взятьСайт();
 
   if (!products || !wholesalers) return <div className="panel mb-5"><ErrorBox text={error || wholesalersError} /></div>;
   if (products.length === 0) return <p className="panel mb-5 text-gray">Сначала добавьте товар, потом соберите из него прайс.</p>;
@@ -28,8 +28,8 @@ async function NewLink({ forWhom }: { forWhom: string }) {
 }
 
 async function LinkList() {
-  const { data, error } = await getLinks();
-  const site = await getSite();
+  const { data, error } = await взятьСсылки();
+  const site = await взятьСайт();
 
   if (!data) return <ErrorBox text={error} />;
   if (data.length === 0) return <p className="text-gray">Ссылок пока нет. Создайте первую и отправьте оптовику.</p>;
@@ -38,7 +38,7 @@ async function LinkList() {
 }
 
 async function LinkFacts() {
-  const { data } = await getLinks();
+  const { data } = await взятьСсылки();
 
   if (!data) return;
 

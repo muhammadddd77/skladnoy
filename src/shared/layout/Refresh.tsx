@@ -7,12 +7,12 @@ export default function Refresh() {
   const router = useRouter();
 
   useEffect(() => {
-    function updatePage() {
+    function обновитьСтраницу() {
       if (!document.hidden) router.refresh();
     }
 
-    document.addEventListener("visibilitychange", updatePage);
-    return () => document.removeEventListener("visibilitychange", updatePage);
+    document.addEventListener("visibilitychange", обновитьСтраницу);
+    return () => document.removeEventListener("visibilitychange", обновитьСтраницу);
   }, [router]);
 
   return null;

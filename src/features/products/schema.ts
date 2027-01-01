@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { getNumber } from "../../shared/lib/numbers";
+import { взятьЧисло } from "../../shared/lib/numbers";
 
-const number = z.string().transform(getNumber);
+const number = z.string().transform(взятьЧисло);
 const quantity = z.number("Введите число").int("Только целое число").min(0, "Не меньше нуля").max(1000000, "Не больше 1 000 000");
 const money = z.number("Введите число").max(1000000, "Не больше 1 000 000").multipleOf(0.01, "Не больше двух цифр после запятой");
 const price = money.positive("Цена должна быть больше нуля");
@@ -18,4 +18,5 @@ export const productSchema = z
   .refine((data) => data.quantity === 0 || data.purchasePrice > 0, { path: ["purchasePrice"], message: "Введите цену закупки" })
   .refine((data) => data.quantity > 0 || data.purchasePrice === 0, { path: ["quantity"], message: "Введите количество" });
 
+export type ProductInputs = z.input<typeof productSchema>;
 export type ProductData = z.infer<typeof productSchema>;

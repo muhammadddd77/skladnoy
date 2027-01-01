@@ -16,7 +16,7 @@ export default function ProductButton({ product, photo, children }: Props) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
-  function finish(saved: Product) {
+  function закончить(saved: Product) {
     setOpen(false);
     if (!product) router.push("/products?new=" + saved.id);
   }
@@ -24,7 +24,7 @@ export default function ProductButton({ product, photo, children }: Props) {
   return (
     <>
       <button onClick={() => setOpen(true)} className="button-dark">{children}</button>
-      {open && <ProductForm product={product} photo={photo} onClose={() => setOpen(false)} onSave={finish} />}
+      {open && <ProductForm product={product} photo={photo} onClose={() => setOpen(false)} onSave={закончить} />}
     </>
   );
 }

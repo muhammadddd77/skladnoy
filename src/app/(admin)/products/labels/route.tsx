@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
-import { downloadPdf, LabelsPdf } from "../../../../features/pdf";
-import { getAllProducts } from "../../../../features/products";
+import { скачатьПдф, LabelsPdf } from "../../../../features/pdf";
+import { взятьВсеТовары } from "../../../../features/products";
 
 export async function GET() {
-  const { data } = await getAllProducts();
+  const { data } = await взятьВсеТовары();
 
   if (!data) redirect("/products");
-  return downloadPdf(<LabelsPdf products={data} />, "QR всех товаров");
+  return скачатьПдф(<LabelsPdf products={data} />, "QR всех товаров");
 }

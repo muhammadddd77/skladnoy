@@ -1,21 +1,15 @@
-import type { Answer, Dashboard } from "../../shared/api/types";
-import { getMonthBefore } from "../../shared/lib/format";
+import { взятьПрошлыйМесяц } from "../../shared/lib/format";
 import ErrorBox from "../../shared/ui/ErrorBox";
-import { getDashboard } from "./actions";
+import { взятьГлавную } from "./actions";
 import IncomeChart from "./IncomeChart";
 import Numbers from "./Numbers";
 
-type Props = {
-  month: string;
-  answer: Promise<Answer<Dashboard>>;
-};
-
-export default async function MonthNumbers({ month, answer }: Props) {
-  const { data, error } = await answer;
+export default async function MonthNumbers({ month }: { month: string }) {
+  const { data, error } = await взятьГлавную(month);
 
   if (!data) return <div className="panel"><ErrorBox text={error} /></div>;
 
-  const { data: old } = await getDashboard(getMonthBefore(month));
+  const { data: old } = await взятьГлавную(взятьПрошлыйМесяц(month));
 
   return (
     <>

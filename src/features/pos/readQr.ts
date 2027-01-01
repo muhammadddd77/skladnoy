@@ -1,6 +1,6 @@
 import jsQR from "jsqr";
 
-export function readQr(canvas: HTMLCanvasElement, picture: CanvasImageSource, width: number, height: number) {
+export function прочитатьQr(canvas: HTMLCanvasElement, picture: CanvasImageSource, width: number, height: number) {
   const context = canvas.getContext("2d", { willReadFrequently: true });
   const scale = Math.min(1, 800 / Math.max(width, height));
 

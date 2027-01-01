@@ -1,35 +1,35 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { api, getAll } from "../../shared/api/api";
-import { getError } from "../../shared/api/getError";
+import { api, взятьВсе } from "../../shared/api/api";
+import { взятьОшибку } from "../../shared/api/getError";
 import type { Answer, OrderLink, OrderLinkInput } from "../../shared/api/types";
 
-export async function getLinks(): Promise<Answer<OrderLink[]>> {
+export async function взятьСсылки(): Promise<Answer<OrderLink[]>> {
   try {
-    const data = await getAll<OrderLink>("/order-links");
+    const data = await взятьВсе<OrderLink>("/order-links");
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function postLink(link: OrderLinkInput): Promise<Answer<OrderLink>> {
+export async function создатьСсылку(link: OrderLinkInput): Promise<Answer<OrderLink>> {
   try {
     const { data } = await api.post<OrderLink>("/order-links", link);
     revalidatePath("/links");
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }
 
-export async function patchLink(id: string, isActive: boolean): Promise<Answer<OrderLink>> {
+export async function обновитьСсылку(id: string, isActive: boolean): Promise<Answer<OrderLink>> {
   try {
     const { data } = await api.patch<OrderLink>("/order-links/" + id, { isActive });
     revalidatePath("/links");
     return { data };
   } catch (error) {
-    return getError(error);
+    return взятьОшибку(error);
   }
 }

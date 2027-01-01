@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Hall from "../../shared/ui/Hall";
 import Loading from "../../shared/ui/Loading";
-import { getShops } from "../shops";
+import { взятьМагазины } from "../shops";
 import Transfer from "./Transfer";
 
 async function TransferForm() {
-  const { data, error } = await getShops();
+  const { data, error } = await взятьМагазины();
   return <Transfer shops={data || []} shopsError={error} />;
 }
 

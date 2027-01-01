@@ -12,16 +12,16 @@ type Props = {
 export default function Flight({ user, onEnd }: Props) {
   const video = useRef<HTMLVideoElement>(null);
 
-  function playFilm(event: AnimationEvent) {
+  function показатьРолик(event: AnimationEvent) {
     if (event.animationName === "flight-start") video.current?.play();
   }
 
-  function closeFilm(event: AnimationEvent) {
+  function закрытьРолик(event: AnimationEvent) {
     if (event.animationName === "flight-end") onEnd();
   }
 
   return (
-    <div onClick={onEnd} onAnimationStart={playFilm} onAnimationEnd={closeFilm} className={user ? "flight flight-" + user.role : "flight"}>
+    <div onClick={onEnd} onAnimationStart={показатьРолик} onAnimationEnd={закрытьРолик} className={user ? "flight flight-" + user.role : "flight"}>
       <video ref={video} src={film} preload="auto" muted playsInline />
       <div className="flight-light" />
 

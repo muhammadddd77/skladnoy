@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Product } from "../../shared/api/types";
-import { showQty } from "../../shared/lib/format";
+import { показатьКоличество } from "../../shared/lib/format";
 import Boxes from "../../shared/ui/Boxes";
 
 const places = 8;
@@ -17,7 +17,7 @@ export default function ProductRack({ products }: { products: Product[] }) {
           <Boxes place="rack" count={Math.ceil((product.warehouseQty / biggest) * boxesInPlace)} />
           <span className="rack-text">
             <b>{product.name}</b>
-            <span>{product.warehouseQty > 0 ? showQty(product.warehouseQty) : "Нет на складе"}</span>
+            <span>{product.warehouseQty > 0 ? показатьКоличество(product.warehouseQty) : "Нет на складе"}</span>
           </span>
         </Link>
       ))}
